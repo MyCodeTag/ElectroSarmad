@@ -145,7 +145,7 @@ namespace Sarmad.Pages.Base
         }
 
         public async Task<IActionResult> OnPostUpdateProduct(string ID, string Cu, string Tp, string Sharh, string Act
-                        , string Info, string Category, string Vahed)
+                        , string Info, string Category, string MinMojoodi, string Vahed)
         {//ثبت کالا
             try
             {
@@ -162,6 +162,7 @@ namespace Sarmad.Pages.Base
                     { "@Info_Product", Info },
                     { "@Si_Category" , Category } ,
                     { "@Si_Vahed" , Vahed } ,
+                    { "@MinMojoodi" , MinMojoodi.ClearComma() } ,
                     { "@IsActive" , Act } ,
                 };
 
@@ -348,7 +349,7 @@ namespace Sarmad.Pages.Base
                     {
                         { "@Si" , OlguID }
                     };
-                    ProcName = "dbo.ProductStructure_Info";
+                    ProcName = "dbo.ProductBOM_Info";
                     RowData = await DBS.GetReportRowAsync(ProcName, Params);
                 }
 
@@ -436,7 +437,7 @@ namespace Sarmad.Pages.Base
                     { "@Act" , Act },
                     { "@MainOlgu" , MainOlgu },
                 };
-                ProcName = "dbo.ProductStructure_Update";
+                ProcName = "dbo.ProductBOM_Update";
                 var UpdateRes = await DBS.GetReportRowAsync(ProcName, Params);
 
                 return new JsonResult(UpdateRes.ToJsonObject());
@@ -465,7 +466,7 @@ namespace Sarmad.Pages.Base
                     { "@Olgu", Olgu },
                     { "@Sort", Sort },
                 };
-                ProcName = "dbo.ProductStructure_List";
+                ProcName = "dbo.ProductBOM_List";
 
                 ListOlgus = await DBS.GetReportAsync(ProcName, Params);
                 if (ListOlgus.Rows.Count == 0)
@@ -510,7 +511,7 @@ namespace Sarmad.Pages.Base
                     { "@Si_Editor" , userInfo.Si },
                     { "@ID" , ID },
                 };
-                ProcName = "dbo.ProductStructure_Delete";
+                ProcName = "dbo.ProductBOM_Delete";
                 var DeletRes = await DBS.GetReportRowAsync(ProcName, Params);
                 //await DBS.TestProcedure(ProcName, Params);
                 return Content(DeletRes["message"].ToString());
@@ -545,14 +546,14 @@ namespace Sarmad.Pages.Base
                     {
                         { "@Si" , OlguID }
                     };
-                    ProcName = "dbo.ProductStructure_Info";
+                    ProcName = "dbo.ProductBOM_Info";
                     RowData = await DBS.GetReportRowAsync(ProcName, Params);
 
                     Params = new Dictionary<string, object>
                     {
                         { "@OlguId" , OlguID }
                     };
-                    ProcName = "dbo.ProductStructureDetail_List";
+                    ProcName = "dbo.ProductBOMDetail_List";
                     ListProducts = await DBS.GetReportAsync(ProcName, Params);
                 }
 
@@ -587,7 +588,7 @@ namespace Sarmad.Pages.Base
                     { "@MavadId" , MavadID },
                     { "@Quantity" , Quantity },
                 };
-                ProcName = "dbo.ProductStructureDetail_Add";
+                ProcName = "dbo.ProductBOMDetail_Add";
                 var AddRes = await DBS.GetReportRowAsync(ProcName, Params);
                 if (AddRes["success"].ToString().ToUpper() == "OK")
                 {
@@ -595,7 +596,7 @@ namespace Sarmad.Pages.Base
                     {
                         { "@OlguId" , OlguID }
                     };
-                    ProcName = "dbo.ProductStructureDetail_List";
+                    ProcName = "dbo.ProductBOMDetail_List";
                     ListProducts = await DBS.GetReportAsync(ProcName, Params);
                     ViewData["Switch"] = "ListMavadBOM";
                 }

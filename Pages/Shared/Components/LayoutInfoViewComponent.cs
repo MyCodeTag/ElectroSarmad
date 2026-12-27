@@ -58,7 +58,6 @@ namespace Sarmad.Pages.Shared.Components
           // لیست فرمهایی که به کاربر تخصیص داده شده است
           // دیتای ثابت روی فرم
             FormSet.FormId = FormId;
-            FormSet.Script = $"~/js/page_{FormId}.js";
             FormSet.UserId = userInfo.Si;
             FormSet.UserName = userInfo.Name;
 
@@ -117,6 +116,7 @@ namespace Sarmad.Pages.Shared.Components
                 if (item.Field<Int32>("Si") == FormId)
                 {
                     _Frm.Css = "menu-Item";
+                    FormSet.Script = $"~/js/Pages/{item["NameForm"].ToString()}.js";
                     FormSet.Name = item["NameForm"].ToString();
                     FormSet.Title = item["Onvan"].ToString();
                     FormSet.Header = item["Header"].ToString();

@@ -360,7 +360,8 @@
                       data-ajax-Btn="UpdatePersonBtn"
                       data-ajax-begin="SpinnerShowForm('چند لحظه صبر کنید');"
                       data-ajax-url="?handler=UpdatePerson"
-                      data-ajax-complete="JsonClose_A">
+                      data-ajax-ReportBtn="ListPersonsBtn"
+                      data-ajax-success="JsonClose_A">
                     <input type="hidden" name="ID" value="@ViewData["ID"]" />
                     @if(@ViewData["ID"].ToString() == "0")
                     {
@@ -604,7 +605,7 @@
                         </div>
 
                         <script>
-                            SetPersonGrp_2('@Model.RowData["Groups"]');
+                            SetPersonGrp('@Model.RowData["Groups"]');
                             SetValueSimpl('SabtPerson_Knd','@Model.RowData["Kind"]','SabtPerson_Act','@Model.RowData["IsActive"]','SabtPerson_City','@Model.RowData["Si_City"]');
                         </script>
                     }
@@ -679,7 +680,8 @@
                           data-ajax-Btn="UpdateKarbarBtn"
                           data-ajax-begin="SpinnerShowForm('چند لحظه صبر کنید');"
                           data-ajax-url="?handler=UpdateKarbar"
-                          data-ajax-complete="JsonClose_A">
+                          data-ajax-success="JsonClose_A"
+                          data-ajax-ReportBtn="ListKarbaranBtn">
                         <input type="hidden" name="ID" value="@ViewData["ID"]" />
                         <div class="row">
                             <div class="col-12 col-sm-6">
@@ -736,7 +738,8 @@
                           data-ajax-Btn="UpdateKarbarBtn"
                           data-ajax-begin="SpinnerShowForm('چند لحظه صبر کنید');"
                           data-ajax-url="?handler=UpdateKarbar"
-                          data-ajax-complete="JsonClose_A">
+                          data-ajax-success="JsonClose_A"
+                          data-ajax-ReportBtn="ListKarbaranBtn">
                         <input type="hidden" name="ID" value="@Model.RowData["Si"]" />
                         <div class="row">
                             <div class="col-12 col-sm-6">

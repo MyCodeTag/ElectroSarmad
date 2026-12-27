@@ -1,4 +1,5 @@
 ﻿//debugger;
+//debugger;
 
 //console.log("JavaScript Debug Test");
 function TestFunction() {
@@ -88,9 +89,19 @@ function insertTextArea(textarea, text) {
         textarea.selectionStart = textarea.selectionEnd = position + text.length;
     }
 };
+function isJsonString(RES) {
+    if (RES == null) {
+        ShowMsg('توجه', 'عدم موفقیت در پردازش پیام');
+        return false;
+    }
 
-function isJsonString(str) { try { if (str == null) { SpinnerHideForm('توجه', 'عدم موفقیت در پردازش پیام'); return false; } else if(JSON.parse(str)) return true; } catch (e) { ShowMsg('توجه', str); return false; } }
-function RowSelectColor(AREA, ROW) {SetHtml(AREA, EleHtml(AREA).replace('bg-info',''));if (typeof ROW != 'object')ROW = '#' + ROW;$(ROW).addClass("bg-info");}
+    if (RES.responseJSON) return true;
+
+    ShowMsg('توجه', 'پاسخ دریافتی معتبر نیست');
+    return false;
+}
+
+function RowSelectColor(AREA, ROW) { SetHtml(AREA, EleHtml(AREA).replace('bg-info', '')); if (typeof ROW != 'object') ROW = '#' + ROW; $(ROW).addClass("bg-info"); }
 function CheckErrorSelect(SEL) {if (! $('#' + SEL).html().includes('</option>')) ShowMsg('توجه', $('#' + SEL).html());}
 function AreaClear(Area) { $('#' +Area).text('') }
 function SpinnerShowForm(TITR) {
@@ -123,7 +134,7 @@ function AreaHideFlex(Area) { $('#' + Area).css('display', 'none') }
 function SetBackColor(Area) { $('#' +Area).addClass("bg-Learn"); }
 function ShowMsgArea(Area, MSG) { $('#' +Area).html('<div class="row"><div class="col font-17"><p class="bg-Learn w-max-350 mx-auto text-center spc-pre-line"><span class="icofont-alarm font-22 text-warning mx-2"></span><span>' + MSG + '</span></p></div></div>');}
 function ShowMsg(TITR, MATN) {
-    console.log("Function Show message");
+   // console.log("Function Show message");
     $("#ShowMsg_TITR").text(TITR); $("#ShowMsg_MATN").html(MATN); AreaShowFlex('MsgAreaModal');
 }
 function ShowFrame(TITR, SRC) {
@@ -278,33 +289,106 @@ CompleteResultOK = function (RES) {
     else
         SpinnerHideForm();
 }
-CompleteResultJson = function (RES) {
+
+CompleteResultJsonOK = function (RES) {
     SpinnerHideForm();
-    if (isJsonString(RES.responseText)) {
-        var JS = JSON.parse(RES.responseJSON);
-        if (JS.res != "OK")
-            ShowMsg('انجام دستور', JS.restp);
+    if (isJsonString(RES)) {
+        var JS = RES.responseJSON;
+        if (JS.success.toUpperCase() != "OK")
+            ShowMsg('انجام دستور', JS.message);
     }
 }
 
-JsonClose_A = function (RES) {
+CompleteResultJson = function (RES) {
     SpinnerHideForm();
-    var JS = RES.responseJSON;
-
-    if (JS.success.toUpperCase() == "OK")
-        ClickBtn('MsgFrom_A_BtnClose');
-    
-    ShowMsg('انجام دستور', JS.message);
+    if (isJsonString(RES)) {
+        var JS = RES.responseJSON;
+        if (JS.success.toUpperCase() == "OK")
+            ShowMsg('اجرای دستور', JS.message);
+        else
+            ShowMsg('خطا در اجرای دستور', JS.message);
+    }
 }
 
-JsonClose_B = function (RES) {
-    SpinnerHideForm();
-    var JS = JSON.parse(RES.responseJSON);
-    if (JS.res.toUpperCase() == "OK")
-        ClickBtn('MsgFrom_B_BtnClose');
+JsonClose_A = function (RES, status, xhr) {
 
-    ShowMsg('انجام دستور', JS.restp);
+    SpinnerHideForm();
+
+    let JS = RES;
+
+    if (typeof RES === "string" && isJsonString(RES))
+        JS = JSON.parse(RES);
+
+    if (JS && typeof JS === "object") {
+
+        if (JS.success?.toUpperCase() === "OK") {
+            MsgFormClose('A');
+
+            // اجرای دکمه مقصد
+            let Btn = this.getAttribute("data-ajax-ReportBtn");
+
+            if (Btn)
+                ClickBtn(Btn);
+        }
+
+        ShowMsg('انجام دستور', JS.message);
+    }
 }
+
+
+JsonClose_B = function (RES, status, xhr) {
+
+    SpinnerHideForm();
+
+    let JS = RES;
+
+    if (typeof RES === "string" && isJsonString(RES))
+        JS = JSON.parse(RES);
+
+    if (JS && typeof JS === "object") {
+
+        if (JS.success?.toUpperCase() === "OK") {
+            MsgFormClose('B');
+
+            // اجرای دکمه مقصد
+            let Btn = this.getAttribute("data-ajax-ReportBtn");
+
+            if (Btn)
+                ClickBtn(Btn);
+
+        }
+
+        ShowMsg('انجام دستور', JS.message);
+    }
+}
+
+
+
+JsonClose_C = function (RES, status, xhr) {
+
+    SpinnerHideForm();
+
+    let JS = RES;
+
+    if (typeof RES === "string" && isJsonString(RES))
+        JS = JSON.parse(RES);
+
+    if (JS && typeof JS === "object") {
+
+        if (JS.success?.toUpperCase() === "OK") {
+            MsgFormClose('C');
+
+            // اجرای دکمه مقصد
+            let Btn = this.getAttribute("data-ajax-ListBtn");
+
+            if (Btn)
+                ClickBtn(Btn);
+        }
+
+        ShowMsg('انجام دستور', JS.message);
+    }
+}
+
 
 //$(document).ready(function () {
 //    $(window).scroll(function () {
@@ -988,10 +1072,9 @@ function ClickBtnValueSimpl(BTN, Element, F1, V1, F2, V2, F3, V3, F4, V4, F5, V5
     $(BTN).click();
 }
 function ClickBtn(BTN) {
-    document.getElementById(BTN).click();
-//    if (typeof BTN != 'object')
-//        BTN = '#' + BTN;
-//    $(BTN).click();
+    if (typeof BTN != 'object')
+        BTN = '#' + BTN;
+    $(BTN).click();
 }
 // اجرای گزارش گرفتن سریع
 function FastReportAjax(DATE, BTN, FORM, LD) {

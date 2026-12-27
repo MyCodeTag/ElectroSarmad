@@ -1,0 +1,1595 @@
+@model Sarmad.Pages.Dayli.AnbarModel
+@using System.Globalization
+@using System.Data
+@using Services;
+@{
+    var rowNumber = 0;
+    var Rang = "alert-primary";
+    var IsOutgoing = ViewData["KndForm"]?.ToString() == "S";
+    var IsTransfer = ViewData["KndForm"]?.ToString() == "E";
+    var IsIncoingReport = ViewData["ReportKndForm"]?.ToString() == "1";
+    var IsOutgoingReport = ViewData["ReportKndForm"]?.ToString() == "2";
+    var IsTransferReport = ViewData["ReportKndForm"]?.ToString() == "3";
+}
+
+@switch (ViewData["Switch"])
+{
+    case "GardeshReport":
+        <div class="d-flex flex-wrap justify-content-between border-top border-secondary">
+            <div class="Area_Count w-fix-200"><span>تعداد : </span><span>@Model.ListData.Rows.Count</span></div>
+        </div>
+        <div class="header_Table">
+            <button type="button" class="btn_Icon footer_Right Icon_Red icofont-00x icofont-curved-double-right" title="اسکرول به راست" onclick="ScrollRight('@ViewData["Switch"]_FT');"></button>
+            <button type="button" class="btn_Icon footer_Left Icon_Red icofont-00x icofont-curved-double-left" title="اسکرول به چپ" onclick="ScrollLeft('@ViewData["Switch"]_FT');"></button>
+            <div id="@ViewData["Switch"]_FT" class="overflow-hidden" onscroll="ScrollSlave(this, '@ViewData["Switch"]_MS');">
+                <table class="table grid-table">
+                    <thead>
+                        <tr>
+                            <th><span class="w-fix-100">شماره سند</span></th>
+                            <th><span class="w-fix-150">نوع فرم</span></th>
+                            <th><span class="w-fix-180">نوع سند</span></th>
+                            <th><span class="w-fix-100">تاریخ</span></th>
+                            <th><span class="w-fix-50">ردیف</span></th>
+                            <th><span class="w-fix-350">کالا</span></th>
+                            <th><span class="w-fix-150">انبار</span></th>
+                            <th><span class="w-fix-100">نوع گردش</span></th>
+                            <th><span class="w-fix-150">واحد بسته‌بندی</span></th>
+                            <th><span class="w-fix-100">ضریب</span></th>
+                            <th><span class="w-fix-150">واحد اصلی</span></th>
+                            <th><span class="w-fix-125">مقدار وارده</span></th>
+                            <th><span class="w-fix-125">مقدار صادره</span></th>
+                            <th><span class="w-fix-150">وارده اصلی</span></th>
+                            <th><span class="w-fix-150">صادره اصلی</span></th>
+                            <th><span class="w-fix-200">طرف حساب</span></th>
+                            <th><span class="w-fix-300">توضیحات هدر</span></th>
+                            <th><span class="w-fix-300">توضیحات ردیف</span></th>
+                        </tr>
+                    </thead>
+                </table>
+            </div>
+        </div>
+        <div class="overflow-auto" id="@ViewData["Switch"]_MS" onscroll="ScrollSlave(this, '@ViewData["Switch"]_FT');">
+            <table class="table grid-table">
+                <thead class="header_Tablehiden">
+                    <tr>
+                        <th><span class="w-fix-100">شماره سند</span></th>
+                        <th><span class="w-fix-150">نوع فرم</span></th>
+                        <th><span class="w-fix-180">نوع سند</span></th>
+                        <th><span class="w-fix-100">تاریخ</span></th>
+                        <th><span class="w-fix-50">ردیف</span></th>
+                        <th><span class="w-fix-350">کالا</span></th>
+                        <th><span class="w-fix-150">انبار</span></th>
+                        <th><span class="w-fix-100">نوع گردش</span></th>
+                        <th><span class="w-fix-150">واحد بسته‌بندی</span></th>
+                        <th><span class="w-fix-100">ضریب</span></th>
+                        <th><span class="w-fix-150">واحد اصلی</span></th>
+                        <th><span class="w-fix-125">مقدار وارده</span></th>
+                        <th><span class="w-fix-125">مقدار صادره</span></th>
+                        <th><span class="w-fix-150">وارده اصلی</span></th>
+                        <th><span class="w-fix-150">صادره اصلی</span></th>
+                        <th><span class="w-fix-200">طرف حساب</span></th>
+                        <th><span class="w-fix-300">توضیحات هدر</span></th>
+                        <th><span class="w-fix-300">توضیحات ردیف</span></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model.ListData.Rows.Count == 0)
+                    {
+                        <tr><td colspan="20" class="text-center text-danger font-20">گردشی با شرایط انتخاب‌شده پیدا نشد.</td></tr>
+                    }
+                    else
+                    {
+                        foreach (DataRow item in Model.ListData.Rows)
+                        {
+                            <tr>
+                                <td><span class="w-fixC-100">@item["Code"]</span></td>
+                                <td><span class="w-fixC-150">@item["KndFormName"]</span></td>
+                                <td><span class="w-fixC-180">@item["KndDocName"]</span></td>
+                                <td><span class="w-fixC-100 text-end">@item["DDate"]<span class="text_line21 text-start">@item["TTime"]</span></span></td>
+                                <td><span class="w-fixC-50">@item["Radif"]</span></td>
+                                <td><span class="w-fixC-350 text-start">@item["NameKala"]<span class="text_line23">@item["CodeKala"]</span></span></td>
+                                <td><span class="w-fixC-150">@item["NameAnbar"]</span></td>
+                                <td><span class="w-fixC-100">@item["KndMoveTp"]</span></td>
+                                <td><span class="w-fixC-150">@item["UnitTitle"]</span></td>
+                                <td><span class="w-fixC-100">@item["Zarib"]</span></td>
+                                <td><span class="w-fixC-150">@item["MainUnitTitle"]</span></td>
+                                <td><span class="w-fixC-125">@item["MeghdarVarede"]</span></td>
+                                <td><span class="w-fixC-125">@item["MeghdarSadere"]</span></td>
+                                <td><span class="w-fixC-150">@item["MeghdarVaredeBase"]</span></td>
+                                <td><span class="w-fixC-150">@item["MeghdarSadereBase"]</span></td>
+                                <td><span class="w-fixC-200">@item["NameTaraf"]</span></td>
+                                <td><span class="w-fixC-300">@item["TozihatHd"]</span></td>
+                                <td><span class="w-fixC-300">@item["TozihatDt"]</span></td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+        break;
+
+    case "AnbarDocReport":
+        <form hidden method="get" data-ajax="true" data-ajax-method="get"
+                data-ajax-begin="MsgFormSpinner('A','تغییر وضعیت سند','چند لحظه صبر کنید');"
+                data-ajax-url="?handler=FormChangSit"
+                data-ajax-update="#MsgForm_A_MATN">
+            <input type="hidden" id="FormChangSitReportBtn" name="ReportBtn" value="@ViewData["ReportBtn"]" />
+            <input type="submit" hidden id="FormChangSitBtn" name="IDSanad" value="0" />
+        </form>
+
+        <div class="d-flex flex-wrap justify-content-between border-top border-secondary">
+            <div class="Area_Count w-fix-200"><span>تعداد : </span><span>@Model.ListData.Rows.Count</span></div>
+        </div>
+        <div class="header_Table">
+            <button type="button" class="btn_Icon footer_Right Icon_Red icofont-00x icofont-curved-double-right" title="اسکرول به راست" onclick="ScrollRight('@(IsOutgoingReport ? "OutgoingReport" : "IncomingReport")_FT');"></button>
+            <button type="button" class="btn_Icon footer_Left Icon_Red icofont-00x icofont-curved-double-left" title="اسکرول به چپ" onclick="ScrollLeft('@(IsOutgoingReport ? "OutgoingReport" : "IncomingReport")_FT');"></button>
+            <div id="@(IsOutgoingReport ? "OutgoingReport" : "IncomingReport")_FT" class="overflow-hidden" onscroll="ScrollSlave(this, '@(IsOutgoingReport ? "OutgoingReport" : "IncomingReport")_MS');">
+                <table class="table grid-table">
+                    <thead>
+                        <tr>
+                            <th><span class="w-fix-50">مشاهده</span></th>
+                            <th><span class="w-fix-50">حذف</span></th>
+                            <th><span class="w-fix-50">#</span></th>
+                            <th><span class="w-fix-100">شماره سند</span></th>
+                            <th><span class="w-fix-100">تاریخ</span></th>
+                            <th><span class="w-fix-100">ساعت</span></th>
+                            <th><span class="w-fix-150">@(IsOutgoingReport || IsTransferReport ? "انبار مبدأ" : "انبار مقصد")</span></th>
+                            @if (IsTransferReport)
+                            {
+                                <th><span class="w-fix-150">انبار مقصد</span></th>
+                            }
+                            <th><span class="w-fix-180">@(IsOutgoingReport ? "تحویل گیرنده / پیمانکار" : "تحویل دهنده / تأمین کننده")</span></th>
+                            <th><span class="w-fix-150">نوع سند</span></th>
+                            @if (IsIncoingReport)
+                            {
+                                <th><span class="w-fix-150">مرجع</span></th>
+                            }
+                            <th><span class="w-fix-150">وضعیت</span></th>
+                            <th><span class="w-fix-300">توضیحات</span></th>
+                            <th><span class="w-fix-150">ویرایش کننده</span></th>
+                        </tr>
+                    </thead>
+                </table>
+            </div>
+        </div>
+        <div class="overflow-auto" id="@(IsOutgoingReport ? "OutgoingReport" : "IncomingReport")_MS" onscroll="ScrollSlave(this, '@(IsOutgoingReport ? "OutgoingReport" : "IncomingReport")_FT');">
+            <table class="table grid-table">
+                <thead class="header_Tablehiden">
+                    <tr>
+                        <th><span class="w-fix-50">مشاهده</span></th>
+                        <th><span class="w-fix-50">حذف</span></th>
+                        <th><span class="w-fix-50">#</span></th>
+                        <th><span class="w-fix-100">شماره سند</span></th>
+                        <th><span class="w-fix-100">تاریخ</span></th>
+                        <th><span class="w-fix-100">ساعت</span></th>
+                        <th><span class="w-fix-150">@(IsOutgoingReport || IsTransferReport ? "انبار مبدأ" : "انبار مقصد")</span></th>
+                        @if (IsTransferReport)
+                        {
+                            <th><span class="w-fix-150">انبار مقصد</span></th>
+                        }
+                        <th><span class="w-fix-180">@(IsOutgoingReport ? "تحویل گیرنده / پیمانکار" : "تحویل دهنده / تأمین کننده")</span></th>
+                        <th><span class="w-fix-150">نوع سند</span></th>
+                        @if (IsIncoingReport)
+                        {
+                            <th><span class="w-fix-150">مرجع</span></th>
+                        }
+                        <th><span class="w-fix-150">وضعیت</span></th>
+                        <th><span class="w-fix-300">توضیحات</span></th>
+                        <th><span class="w-fix-150">ویرایش کننده</span></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model.ListData.Rows.Count == 0)
+                    {
+                        <tr><td colspan="@(IsTransferReport ? 14 : 13)" class="text-center text-danger font-20">سندی با شرایط انتخاب‌شده پیدا نشد.</td></tr>
+                    }
+                    else
+                    {
+                        rowNumber = 0;
+                        foreach (DataRow item in Model.ListData.Rows)
+                        {
+                            rowNumber++;
+                            <tr id="@(IsOutgoingReport ? "OutgoingDocRow" : "IncomingDocRow")_@item["Si"]">
+                                <td><span class="w-fixC-50"><button type="button" class="btn_Icon Icon_Blue2 icofont-00x icofont-eye" title="نمایش سند" onclick="ClickBtnSimpl('@(IsTransferReport ? "FormTransferBtn" : IsOutgoingReport ? "FormOutgoingBtn" : "FormIncomingBtn")','@item["Si"]');"></button></span></td>
+                                <td><span class="w-fixC-50"><button type="button" class="btn_Icon Icon_Red icofont-00x icofont-bin" title="حذف سند"></button></span></td>
+
+                                <td><span class="w-fixC-50 text-danger">@rowNumber</span></td>
+                                <td><span class="w-fixC-100">@item["Code"]</span></td>
+                                <td><span class="w-fixC-100">@item["DDate"]</span></td>
+                                <td><span class="w-fixC-100 ltr">@item["TTime"]</span></td>
+                                <td><span class="w-fixC-150">@(IsOutgoingReport || IsTransferReport ? item["AnbarFrom"] : item["AnbarTo"])</span></td>
+                                @if (IsTransferReport)
+                                {
+                                    <td><span class="w-fixC-150">@item["AnbarTo"]</span></td>
+                                }
+                                <td><span class="w-fixC-180">@item["TarafName"]</span></td>
+                                <td><span class="w-fixC-150">@item["DocName"]</span></td>
+                                @if (IsIncoingReport)
+                                {
+                                    <td><span class="w-fixC-150 text-start">@item["DocRefName"]<span class="text_line24">@item["RefInfo"]</span></span></td>
+                                }
+                                <td>
+                                    <span class="w-fixC-150"> 
+                                        @if (@item["Sit"].ToString()=="0")
+                                        {
+                                            <button type="button" class="BTN btn_Pill btn_Red" title="تغییر وضعیت سند" onclick="ClickBtnSimpl('FormChangSitBtn','@item["Si"]')"><span>@item["SitTp"]</span><i class="icofont-00x icofont-refresh"></i></button>
+                                        } 
+                                        else if (@item["Sit"].ToString()=="1")
+                                        {
+                                            <button type="button" class="BTN btn_Pill btn_Yellow" title="تغییر وضعیت سند" onclick="ClickBtnSimpl('FormChangSitBtn','@item["Si"]')"><span>@item["SitTp"]</span><i class="icofont-00x icofont-refresh"></i></button> 
+                                        } 
+                                        else 
+                                        {
+                                            <button type="button" class="BTN btn_Pill btn_Green" title="تغییر وضعیت سند" onclick="ClickBtnSimpl('FormChangSitBtn','@item["Si"]')"><span>@item["SitTp"]</span><i class="icofont-00x icofont-refresh"></i></button>  
+                                        }
+                                    </span>
+                                </td>
+                                <td><span class="w-fixC-300">@item["Tozihat"]</span></td>
+                                <td><span class="w-fixC-150 text-start">@item["EditorName"]<span class="text_line23">@item["TimeEdit"]</span></span></td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+        break;
+
+    case "InventoryReport":
+        <div class="d-flex flex-wrap justify-content-between border-top border-secondary">
+            <div class="Area_Count w-fix-200"><span>تعداد : </span><span>@Model.ListData.Rows.Count</span></div>
+        </div>
+        <div class="header_Table">
+            <button type="button" class="btn_Icon footer_Right Icon_Red icofont-00x icofont-curved-double-right" title="اسکرول به راست" onclick="ScrollRight('@ViewData["Switch"]_FT');"></button>
+            <button type="button" class="btn_Icon footer_Left Icon_Red icofont-00x icofont-curved-double-left" title="اسکرول به چپ" onclick="ScrollLeft('@ViewData["Switch"]_FT');"></button>
+            <div id="@ViewData["Switch"]_FT" class="overflow-hidden" onscroll="ScrollSlave(this, '@ViewData["Switch"]_MS');">
+                <table class="table grid-table">
+                    <thead>
+                        <tr>
+                            <th><span class="w-fix-180">انبار</span></th>
+                            <th><span class="w-fix-350">نام کالا</span></th>
+                            <th><span class="w-fix-150">واحد اصلی</span></th>
+                            <th><span class="w-fix-140">موجودی</span></th>
+                        <th><span class="w-fix-140">حداقل موجودی</span></th>
+                            <th><span class="w-fix-150">وضعیت موجودی</span></th>
+                        </tr>
+                    </thead>
+                </table>
+            </div>
+        </div>
+        <div class="overflow-auto" id="@ViewData["Switch"]_MS" onscroll="ScrollSlave(this, '@ViewData["Switch"]_FT');">
+            <table class="table grid-table">
+                <thead class="header_Tablehiden">
+                    <tr>
+                        <th><span class="w-fix-180">انبار</span></th>
+                        <th><span class="w-fix-350">نام کالا</span></th>
+                        <th><span class="w-fix-150">واحد اصلی</span></th>
+                        <th><span class="w-fix-140">موجودی</span></th>
+                        <th><span class="w-fix-140">حداقل موجودی</span></th>
+                        <th><span class="w-fix-150">وضعیت موجودی</span></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model.ListData.Rows.Count == 0)
+                    {
+                        <tr><td colspan="8" class="text-center text-danger font-20">موجودی کالایی با شرایط انتخاب‌شده پیدا نشد.</td></tr>
+                    }
+                    else
+                    {
+                        foreach (DataRow item in Model.ListData.Rows)
+                        {
+                            <tr>
+                                <td><span class="w-fixC-180">@item["NameAnbar"]</span></td>
+                                <td><span class="w-fixC-350 text-start">@item["NameKala"]<span class="text_line23">@item["CodeKala"]</span></span></td>
+                                <td><span class="w-fixC-150">@item["MainUnitTitle"]</span></td>
+                                <td><span class="w-fixC-140">@item["Mojoodi"]</span></td>
+                                <td><span class="w-fixC-140">@item["MinMojoodi"]</span></td>
+                                <td><span class="w-fixC-150">@item["KndMojoodiName"]</span></td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+        break;
+
+    case "PeymankarReport":
+        <div class="d-flex flex-wrap justify-content-between border-top border-secondary">
+            <div class="Area_Count w-fix-200"><span>تعداد : </span><span>@Model.ListData.Rows.Count</span></div>
+        </div>
+        <div class="header_Table">
+            <button type="button" class="btn_Icon footer_Right Icon_Red icofont-00x icofont-curved-double-right" title="اسکرول به راست" onclick="ScrollRight('@ViewData["Switch"]_FT');"></button>
+            <button type="button" class="btn_Icon footer_Left Icon_Red icofont-00x icofont-curved-double-left" title="اسکرول به چپ" onclick="ScrollLeft('@ViewData["Switch"]_FT');"></button>
+            <div id="@ViewData["Switch"]_FT" class="overflow-hidden" onscroll="ScrollSlave(this, '@ViewData["Switch"]_MS');">
+                <table class="table grid-table">
+                    <thead>
+                        <tr>
+                            <th><span class="w-fix-200">نام پیمانکار</span></th>
+                            <th><span class="w-fix-350">نام کالا</span></th>
+                            <th><span class="w-fix-150">واحد اصلی</span></th>
+                            <th><span class="w-fix-140">مقدار ارسال</span></th>
+                            <th><span class="w-fix-140">مقدار برگشت</span></th>
+                            <th><span class="w-fix-140">مقدار مصرف</span></th>
+                            <th><span class="w-fix-140">مانده</span></th>
+                        </tr>
+                    </thead>
+                </table>
+            </div>
+        </div>
+        <div class="overflow-auto" id="@ViewData["Switch"]_MS" onscroll="ScrollSlave(this, '@ViewData["Switch"]_FT');">
+            <table class="table grid-table">
+                <thead class="header_Tablehiden">
+                    <tr>
+                        <th><span class="w-fix-200">نام پیمانکار</span></th>
+                        <th><span class="w-fix-350">نام کالا</span></th>
+                        <th><span class="w-fix-150">واحد اصلی</span></th>
+                        <th><span class="w-fix-140">مقدار ارسال</span></th>
+                        <th><span class="w-fix-140">مقدار برگشت</span></th>
+                        <th><span class="w-fix-140">مقدار مصرف</span></th>
+                        <th><span class="w-fix-140">مانده</span></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model.ListData.Rows.Count == 0)
+                    {
+                        <tr><td colspan="7" class="text-center text-danger">موجودی نزد پیمانکار با شرایط انتخاب‌شده پیدا نشد.</td></tr>
+                    }
+                    else
+                    {
+                        foreach (DataRow item in Model.ListData.Rows)
+                        {
+                            <tr>
+                                <td><span class="w-fixC-200">@item["NameTaraf"]</span></td>
+                                <td><span class="w-fixC-350 text-start">@item["NameKala"]<span class="text_line23">@item["CodeKala"]</span></span></td>
+                                <td><span class="w-fixC-150">@item["MainUnitTitle"]</span></td>
+                                <td><span class="w-fixC-140">@Html.Raw(@item["MeghdarErsal"].ToCommaAshar())</span></td>
+                                <td><span class="w-fixC-140">@Html.Raw(@item["MeghdarBargasht"].ToCommaAshar())</span></td>
+                                <td><span class="w-fixC-140">@Html.Raw(@item["MeghdarMasraf"].ToCommaAshar())</span></td>
+                                <td><span class="w-fixC-140">@Html.Raw(@item["Mande"].ToCommaAshar())</span></td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+        break;
+
+    case "FormChangSit":
+        <div class="secondAreaSection">
+            <form method="post" data-ajax="true" data-ajax-method="post"
+                  data-ajax-confirm="آیا وضعیت سند تغییر کند؟"
+                  data-ajax-Btn="ChangSitBtn"
+                  data-ajax-begin="SpinnerShowForm('تغییر وضعیت سند','چند لحظه صبر کنید');"
+                  data-ajax-url="?handler=ChangSit"
+                  data-ajax-ReportBtn="@ViewData["ReportBtn"]"
+                  data-ajax-success="JsonClose_A">
+                  <input type="hidden" name="IDSanad" value="@ViewData["IDSanad"]" />
+                <div class="w-max-400 mx-auto">
+                    <div class="d-flex gap-3">
+                        <span class="text-light">نوع سند:</span>
+                        <span class="text-warning">@Model.RowData["DocName"]</span>
+                    </div>
+                    <div class="d-flex gap-3">
+                        <span class="text-light">شماره:</span>
+                        <span class="text-warning">@Model.RowData["Code"]</span>
+                    </div>
+                    <div class="d-flex gap-3">
+                        <span class="text-light">تاریخ:</span>
+                        <span class="text-warning">@Model.RowData["DDate"]</span>
+                    </div>
+                    <div class="d-flex gap-3">
+                        <span class="text-light">طرف حساب:</span>
+                        <span class="text-warning">@Model.RowData["TarafHesab"]</span>
+                    </div>
+                    <div class="d-flex gap-3">
+                        <span class="text-light">وضعیت فعلی:</span>
+                        <span class="text-warning">@Model.RowData["SitTp"]</span>
+                    </div>
+                    <hr />
+                    <div class="d-flex gap-3">
+                        <span class="text-light w-fix-150">وضعیت جدید:</span>
+                        <select class="control-input" name="SitNew">
+                           <option value="1">پیش نویس</option>
+                            <option value="2">قطعی شده</option>
+                            <option value="0">باطل شده</option>
+                        </select>
+                    </div>
+                    <div class="text-end p-3">
+                        <button type="submit"  id="ChangSitBtn" title="ثبت شود" class="BTN btn_Normal btn_Brown w-fix-300"><span>تغییر وضعیت سند ثبت شود</span><i class="icofont-2x icofont-refresh"></i></button>
+                    </div>
+                </div>
+            </form>
+            <p class="text-light">بعد از تغییر وضعیت سند، موجودی کالاها اصلاح میشود</p>
+        </div>
+        break;
+
+    case "FormAnbarDoc":
+        <section class="secondAreaSection">
+
+            <form hidden method="get" data-ajax="true" data-ajax-method="get"
+                  data-ajax-begin="MsgFormSpinner('B','انتخاب شخص','چند لحظه صبر کنید');"
+                  data-ajax-url="?handler=FormPersonSearch"
+                  data-ajax-update="#MsgForm_B_MATN">
+                <input type="submit" hidden id="FormPersonSearchBtn" />
+            </form>
+
+            <form hidden method="get" data-ajax="true" data-ajax-method="get"
+                  data-ajax-begin="MsgFormSpinner('B','انتخاب سند مرجع','چند لحظه صبر کنید');"
+                  data-ajax-url="?handler=FormRefSearch"
+                  data-ajax-update="#MsgForm_B_MATN">
+                <input type="hidden" id="FindRefKndForm" name="KndForm" value="1" />
+                <input type="hidden" id="FindRefKndDoc" name="KndDoc" value="0" />
+                <input type="hidden" id="FindRefDate" name="Date" value="" />
+                <input type="hidden" id="FindRefIdTaraf" name="Id_Taraf" value="0" />
+                <input type="submit" hidden id="FormRefSearchBtn" />
+            </form>
+
+            <form method="get" data-ajax="true" data-ajax-method="get"
+                  data-ajax-begin="SpinnerShow('AnbarDocItemsArea','در حال به‌روزرسانی اقلام');"
+                  data-ajax-url="?handler=FormItems"
+                  data-ajax-update="#AnbarDocItemsArea">
+
+                <input type="hidden" name="IDSanad" value="@ViewData["IDSanad"]" />
+                <input type="hidden" name="KndForm" value="@(IsTransfer ? "E" : IsOutgoing ? "S" : "V")" />
+                <input type="submit" hidden id="AnbarDocItemsRefreshBtn" />
+            </form>
+
+            <form hidden method="get" data-ajax="true" data-ajax-method="get"
+                  data-ajax-begin="MsgFormSpinner('B','انتخاب کالا','چند لحظه صبر کنید');"
+                  data-ajax-url="?handler=FormProductSearch"
+                  data-ajax-update="#MsgForm_B_MATN">
+
+                <input type="submit" hidden id="FormProductSearchBtn" />
+            </form>
+
+            <form hidden method="get" data-ajax="true" data-ajax-method="get"
+                    data-ajax-begin="MsgFormSpinner('B','انتخاب الگو','چند لحظه صبر کنید');"
+                    data-ajax-url="?handler=FormBOMSearch"
+                    data-ajax-update="#MsgForm_B_MATN">
+
+                <input type="submit" hidden id="FormBOMSearchBtn" />
+            </form>
+
+            <form asp-antiforgery="true" hidden method="post"
+                  data-ajax="true" data-ajax-method="post"
+                  data-ajax-begin="SpinnerShowForm('در حال افزودن کالا');"
+                  data-ajax-url="?handler=AddAnbarDocDtItem"
+                  data-ajax-complete="CompleteResultJson"
+                  data-ajax-success="ClickBtn('AnbarDocItemsRefreshBtn'); SetBackColor('PRD_'+EleValue('AddRequestItemBtn'))">
+
+                <input type="hidden" name="IDSanad" value="@ViewData["IDSanad"]" />
+                <input type="hidden" name="KndForm" value="@(IsTransfer ? "E" : IsOutgoing ? "S" : "V")" />
+                <input type="hidden" id="AnbarDocDtItemBox" name="BasteBandi" value="" />
+                <input type="hidden" id="AnbarDocDtItemNQ" name="Quantity" value="" />
+                <input type="hidden" id="AnbarDocDtItemTP" name="Sharh" value="" />
+                <input type="hidden" id="AnbarDocDtItemDocProduct" name="DocProduct" value="" />
+
+                <button type="submit" id="AddAnbarDocDtItemBtn" name="KalaId" value="0"></button>
+            </form>
+
+            <form hidden method="get" data-ajax="true" data-ajax-method="get"
+                      data-ajax-confirm="آیا محاسبه مواد مورد نیاز برای تولید محصول انجام شود؟"
+                      data-ajax-Btn="CalcBomItemBtn"
+                      data-ajax-begin="MsgFormSpinner('B','محاسبه الگو','چند لحظه صبر کنید');"
+                      data-ajax-url="?handler=CalculateBOM"
+                      data-ajax-update="#MsgForm_B_MATN">
+
+                <input type="hidden" name="IDSanad" value="@ViewData["IDSanad"]" />
+                <input type="hidden" name="KndForm" value="@(IsTransfer ? "E" : IsOutgoing ? "S" : "V")" />
+                <input type="hidden" id="CalcBomItemKnd" name="KND" value="" />
+                <input type="hidden" id="CalcBomItemNQ" name="Quantity" value="" />
+                <input type="hidden" id="CalcBomItemTP" name="Sharh" value="" />
+
+                <button type="submit" id="CalcBomItemBtn" name="BomId" value="0"></button>
+            </form>
+    
+            <form asp-antiforgery="true" hidden method="post"
+                  data-ajax="true" data-ajax-method="post"
+                  data-ajax-confirm="آیا ردیف وارده حذف شود؟"
+                  data-ajax-Btn="RemoveDtItemBtn"
+                  data-ajax-begin="SpinnerShowForm('چند لحظه صبر کنید');"
+                  data-ajax-url="?handler=RemoveDtItem"
+                  data-ajax-complete="SpinnerHideForm();AreaHide('Item_'+EleValue('RemoveDtItemBtn'))">
+
+                <input type="hidden" name="IDSanad" value="@ViewData["IDSanad"]" />
+                <input type="submit" hidden id="RemoveDtItemBtn" name="Si" value="0" />
+            </form>
+
+            <form asp-antiforgery="true" method="post"
+                  data-ajax="true" data-ajax-method="post"
+                  data-ajax-confirm="آیا سند @(IsTransfer ? "انتقالی" : IsOutgoing ? "صادره" : "وارده") ثبت شود؟"
+                  data-ajax-Btn="SabtSanadBtn"
+                  data-ajax-begin="SpinnerShowForm('چند لحظه صبر کنید');" 
+                  data-ajax-url="?handler=@(IsTransfer ? "UpdateTransfer" : IsOutgoing ? "UpdateOutgoing" : "UpdateIncoming")"
+                  data-ajax-success="JsonClose_A"
+                  data-ajax-ReportBtn="@(IsTransfer ? "TransferReportBtn" : IsOutgoing ? "OutgoingReportBtn" : "IncomingReportBtn")">
+
+                <input type="hidden" name="IDSanad" value="@ViewData["IDSanad"]" />
+                <input type="hidden" name="KndForm" value="@(IsTransfer ? "3" : IsOutgoing ? "2" : "1")" />
+
+                <div class="row">
+
+                    <div class="col-6 col-md-3">
+                        <span class="control-label">شماره سند</span>
+                        <span class="control-text">
+                            @(ViewData["IDSanad"]?.ToString() == "0"
+                                                ? "تخصیص پس از ثبت"
+                                                : Model.RowData["Code"])
+                </span>
+            </div>
+
+                    <div class="col-6 col-md-3">
+                        <span class="control-label">تاریخ سند</span>
+                        <div class="control-Date">
+                            <input id="DDate"
+                                   maxlength="10"
+                                   class="usage control-input-plaintext"
+                                   name="DDate"
+                                   value="@(ViewData["IDSanad"]?.ToString() == "0"
+                                                                                         ? ViewData["Today"]
+                                                                                         : Model.RowData["DDate"])" />
+                </div>
+            </div>
+
+                    <div class="col-6 col-md-3">
+                        <span class="control-label">ساعت سند</span>
+                        <input class="control-input text-center ltr"
+                               type="time"
+                               name="TTime"
+                               value="@(ViewData["IDSanad"]?.ToString() == "0"
+                                                                             ? ViewData["ThisTime"]
+                                                                             : Model.RowData["TTime"])" />
+            </div>
+
+                    <div class="col-6 col-md-3">
+                        <span class="control-label">نوع سند</span>
+                            <select class="control-input" id="KndDoc" name="KndDoc">
+
+                            <option value="@(ViewData["IDSanad"]?.ToString() == "0" ? "" : Model.RowData["KndDoc"])">
+                                @(ViewData["IDSanad"]?.ToString() == "0" ? "انتخاب کنید" : Model.RowData["DocName"])
+                            </option>
+
+                            @foreach (DataRow item in Model.ListDoc.Rows)
+                            {
+                                <option value="@item["Si"]">@item["DocName"]</option>
+                            }
+
+                        </select>
+                    </div>
+
+                </div>
+
+                <div class="row mt-2">
+
+                    @if (IsTransfer)
+                    {
+                        <div class="col-6">
+                            <span class="control-label">انبار مبدأ</span>
+                            <select class="control-input" name="Id_AnbarFrom" required>
+                                <option value="0">انتخاب کنید</option>
+
+                                @foreach (DataRow inv in Model.ListInv.Rows)
+                                {
+                                    if (ViewData["IDSanad"]?.ToString() != "0" &&
+                                    Model.RowData["Id_AnbarFrom"].ToString() == inv["Si"].ToString())
+                                    {
+                                        <option value="@inv["Si"]" selected>@inv["Anbar"]</option>
+                                    }
+                                    else
+                                    {
+                                        <option value="@inv["Si"]">@inv["Anbar"]</option>
+                                    }
+                                }
+
+                            </select>
+                        </div>
+
+                        <div class="col-6">
+                            <span class="control-label">انبار مقصد</span>
+                            <select class="control-input" name="Id_AnbarTo" required>
+                                <option value="0">انتخاب کنید</option>
+
+                                @foreach (DataRow inv in Model.ListInv.Rows)
+                                {
+                                    if (ViewData["IDSanad"]?.ToString() != "0" &&
+                                    Model.RowData["Id_AnbarTo"].ToString() == inv["Si"].ToString())
+                                    {
+                                        <option value="@inv["Si"]" selected>@inv["Anbar"]</option>
+                                    }
+                                    else
+                                    {
+                                        <option value="@inv["Si"]">@inv["Anbar"]</option>
+                                    }
+                                }
+
+                            </select>
+                        </div>
+                    }
+                    else if (IsOutgoing)
+                    {
+                        <div class="col-6">
+                            <span class="control-label">از انبار</span>
+                            <select class="control-input" name="Id_AnbarFrom" required>
+                                <option value="0">انتخاب کنید</option>
+
+                                @foreach (DataRow inv in Model.ListInv.Rows)
+                                {
+                                    if (ViewData["IDSanad"]?.ToString() != "0" &&
+                                    Model.RowData["Id_AnbarFrom"].ToString() == inv["Si"].ToString())
+                                    {
+                                        <option value="@inv["Si"]" selected>@inv["Anbar"]</option>
+                                    }
+                                    else
+                                    {
+                                        <option value="@inv["Si"]">@inv["Anbar"]</option>
+                                    }
+                                }
+
+                            </select>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="col-6">
+                            <span class="control-label">به انبار</span>
+                            <select class="control-input" name="Id_AnbarTo" required>
+                                <option value="0">انتخاب کنید</option>
+
+                                @foreach (DataRow inv in Model.ListInv.Rows)
+                                {
+                                    if (ViewData["IDSanad"]?.ToString() != "0" &&
+                                    Model.RowData["Id_AnbarTo"].ToString() == inv["Si"].ToString())
+                                    {
+                                        <option value="@inv["Si"]" selected>@inv["Anbar"]</option>
+                                    }
+                                    else
+                                    {
+                                        <option value="@inv["Si"]">@inv["Anbar"]</option>
+                                    }
+                                }
+
+                            </select>
+                        </div>
+                    }
+
+
+
+
+            <div class="col-12 col-md-6">
+
+                <!-- شخص طرف حساب -->
+                <div class="mb-3">
+
+                    <label class="control-label mb-2">
+                        @(IsTransfer
+                                                ? "تحویل‌گیرنده"
+                                                : IsOutgoing
+                                                ? "تحویل‌گیرنده - پیمانکار"
+                                                : "تحویل‌دهنده - تأمین‌کننده")
+                                                                          </label>
+
+                    <div class="d-flex align-items-stretch gap-2">
+
+                        <div id="FindPersonName"
+                             class="form-control d-flex align-items-center bg-light"
+                             style="min-height:46px;">
+
+                            @(ViewData["IDSanad"]?.ToString() == "0"
+                                                        ? (IsTransfer
+                                                        ? "شخص تحویل‌گیرنده را انتخاب کنید"
+                                                        : IsOutgoing
+                                                        ? "پیمانکار یا تحویل‌گیرنده را انتخاب کنید"
+                                                        : "تأمین‌کننده یا تحویل‌دهنده را انتخاب کنید")
+                                                        : Model.RowData["TarafHesab"])
+
+                        </div>
+
+                        <button type="button"
+                                class="BTN btn_Pill btn_Blue2 flex-shrink-0"
+                                style="min-width:48px;"
+                                title="جستجوی شخص"
+                                onclick="ClickBtn('FormPersonSearchBtn');">
+
+                            <i class="icofont-2x icofont-search-user"></i>
+
+                        </button>
+
+                    </div>
+
+                    <input type="hidden"
+                           id="FindPersonId"
+                           name="Id_Taraf"
+                           value="@(ViewData["IDSanad"]?.ToString() == "0"? "0": Model.RowData["Id_Taraf"])" />
+
+                </div>
+
+
+                @if (!IsOutgoing && !IsTransfer)
+                    {
+                        <!-- سند مرجع -->
+                        <div class="mb-3">
+
+                            <label class="control-label mb-2">
+                                سند مرجع
+                            </label>
+
+                            <div class="d-flex align-items-stretch gap-2">
+
+                                <div id="FindRefSummary"
+                                        class="form-control d-flex align-items-center bg-light"
+                                        style="min-height:46px;">
+
+                                    @(ViewData["IDSanad"]?.ToString() == "0"
+                                                                ? "سند مرجع را انتخاب کنید"
+                                                                : Model.RowData["DocRefName"].ToString() + " - " + Model.RowData["RefInfo"].ToString() )
+
+                                </div>
+
+                                <button type="button"
+                                        class="BTN btn_Pill btn_Blue2 flex-shrink-0"
+                                        style="min-width:48px;"
+                                        title="جستجوی سند مرجع"
+                                        onclick="ClickBtnValue('FormRefSearchBtn', '', 'FindRefKndDoc', 'KndDoc', 'FindRefDate', 'DDate', 'FindRefIdTaraf', 'FindPersonId');">
+
+                                    <i class="icofont-2x icofont-search-2"></i>
+
+                                </button>
+
+                            </div>
+
+                            <input type="hidden"
+                                    id="FindRefId"
+                                    name="Id_RefDoc"
+                                    value="@(ViewData["IDSanad"]?.ToString() == "0"
+                                                                            ? "0"
+                                                                            : Model.RowData["Id_RefDoc"])" />
+
+                        </div>
+                        }
+
+                    </div>
+                </div>
+
+                <div class="mt-2">
+                    <span class="control-label">توضیحات</span>
+                    <textarea class="control-input-Area"
+                              name="Tozihat"
+                              rows="2"
+                              maxlength="500">@(ViewData["IDSanad"]?.ToString() == "0" ? "" : Model.RowData["Tozihat"])</textarea>
+                </div>
+
+                <div class="text-end p-3">
+                    <button type="submit" id="SabtSanadBtn" class="BTN btn_Normal btn_Brown w-fix-200">
+                        @(ViewData["IDSanad"]?.ToString() == "0"
+                                        ? (IsTransfer
+                                        ? "ثبت سند انتقالی"
+                                        : IsOutgoing
+                                        ? "ثبت سند صادره"
+                                        : "ثبت سند وارده")
+                                        : (IsTransfer
+                                        ? "ویرایش سند انتقالی"
+                                        : IsOutgoing
+                                        ? "ویرایش سند صادره"
+                                        : "ویرایش سند وارده"))
+
+                        <i class="icofont-2x icofont-checked"></i>
+                    </button>
+                </div>
+
+            </form>
+
+
+
+
+            <div id="AnbarDocItemsArea" class="mt-2"></div>
+
+        </section>
+
+        <script>
+            ControlPersianDate('DDate');
+            ClickBtn('AnbarDocItemsRefreshBtn');
+        </script>
+
+
+    break;
+    
+    case "FormFindPerson":
+        <div class="secondAreaSection w-min-mediaForm">
+            <form method="get" data-ajax="true" data-ajax-method="get"
+                  data-ajax-begin="SpinnerShow('FindPersonRes', 'چند لحظه صبر کنید');"
+                  data-ajax-url="?handler=FindPerson"
+                  data-ajax-update="#FindPersonRes">
+                <div class="w-max-400 mx-auto">
+                    <div class="w-100">
+                        <span class="control-label">قسمتی از مشخصات شخص</span>
+                        <input class="control-input text-center" name="Filter" value="" />
+                    </div>
+                    <div class="text-end p-3">
+                        <button type="submit" title="جستجوی" class="BTN btn_Pill btn_Blue2 w-min-200"><span>جستجو </span><i class="icofont-2x icofont-search-user"></i></button>
+                    </div>
+
+                </div>
+            </form>
+        </div>
+
+        <div id="FindPersonRes" class="mt-3">
+        </div>
+
+        break;
+
+    case "FormFindRef":
+        <div class="secondAreaSection w-min-mediaForm">
+            <form method="get" data-ajax="true" data-ajax-method="get"
+                  data-ajax-begin="SpinnerShow('FindRefRes','در حال جستجوی اسناد صادره');"
+                  data-ajax-url="?handler=FindRef"
+                  data-ajax-update="#FindRefRes">
+                <input type="hidden" name="KndForm" value="@ViewData["RefKndForm"]" />
+                <input type="hidden" name="KndDoc" value="@ViewData["RefKndDoc"]" />
+                <input type="hidden" name="Date" value="@ViewData["RefDate"]" />
+                <input type="hidden" name="Id_Taraf" value="@ViewData["RefIdTaraf"]" />
+                <div class="w-max-400 mx-auto">
+                    <span class="control-label">توضیحات سند مرجع</span>
+                    <input class="control-input" name="Tozihat" value="@ViewData["RefTozihat"]" />
+                    <div class="text-end p-3">
+                        <button type="submit" class="BTN btn_Pill btn_Blue2 w-min-200"><span>جستجوی سند</span><i class="icofont-2x icofont-search-2"></i></button>
+                    </div>
+                </div>
+            </form>
+            <div id="FindRefRes" class="mt-3"></div>
+        </div>
+        break;
+
+    case "ListRef":
+        <div class="secondArea p-2 w-min-330">
+            <div class="d-flex flex-wrap justify-content-between border-top border-secondary">
+                <div class="Area_Count w-fix-200"><span>تعداد : </span><span>@Model.ListRef.Rows.Count</span></div>
+            </div>
+            <div class="header_Table">
+                <button type="button" class="btn_Icon footer_Right Icon_Red icofont-00x icofont-curved-double-right" title="اسکرول به راست" onclick="ScrollRight('@ViewData["Switch"]_FT');"></button>
+                <button type="button" class="btn_Icon footer_Left Icon_Red icofont-00x icofont-curved-double-left" title="اسکرول به چپ" onclick="ScrollLeft('@ViewData["Switch"]_FT');"></button>
+                <div id="@ViewData["Switch"]_FT" class="overflow-hidden" onscroll="ScrollSlave(this, '@ViewData["Switch"]_MS');">
+                    <table class="table grid-table">
+                        <thead>
+                            <tr><th><span class="w-fix-75">انتخاب</span></th>
+                            <th><span class="w-fix-100">تاریخ</span></th>
+                            <th><span class="w-fix-100">شماره سند</span></th>
+                            <th><span class="w-fix-150">نوع سند</span></th>
+                            <th><span class="w-fix-300">شرح</span></th>
+                            <th><span class="w-fix-150">انبار</span></th>
+                            <th><span class="w-fix-180">تحویل گیرنده</span></th>
+                        </tr>
+                    </thead>
+                    </table>
+                </div>
+            </div>
+            <div class="overflow-auto" id="@ViewData["Switch"]_MS" onscroll="ScrollSlave(this, '@ViewData["Switch"]_FT');">
+                <table class="table grid-table">
+                    <thead class="header_Tablehiden">
+                        <tr>
+                            <th><span class="w-fix-75">انتخاب</span></th>
+                            <th><span class="w-fix-100">تاریخ</span></th>
+                            <th><span class="w-fix-100">شماره سند</span></th>
+                            <th><span class="w-fix-150">نوع سند</span></th>
+                            <th><span class="w-fix-300">شرح</span></th>
+                            <th><span class="w-fix-150">انبار</span></th>
+                            <th><span class="w-fix-180">تحویل گیرنده</span></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    @if (Model.ListRef.Rows.Count == 0)
+                    {
+                        <tr><td colspan="7" class="text-center text-danger font-20">سند صادره‌ای پیدا نشد.</td></tr>
+                    }
+                    else
+                    {
+                        foreach (DataRow item in Model.ListRef.Rows)
+                        {
+                            <tr>
+                                <td><span class="w-fixC-75"><button type="button" class="btn_Icon Icon_Mor icofont-00x icofont-verification-check" title="انتخاب سند" onclick="SetValueSimpl('FindRefId','@item["Si"]'); SetTextMain('FindRefSummary','@item["Code"] - @item["DDate"] - @item["DocName"] - @item["AnbarFrom"] - @item["TarafName"]'); ClickBtn('MsgFrom_B_BtnClose');"></button></span></td>
+                                <td><span class="w-fixC-100">@item["DDate"]</span></td>
+                                <td><span class="w-fixC-100">@item["Code"]</span></td>
+                                <td><span class="w-fixC-150">@item["DocName"]</span></td>
+                                <td><span class="w-fixC-300">@item["Sharh"]</span></td>
+                                <td><span class="w-fixC-150">@item["AnbarFrom"]</span></td>
+                                <td><span class="w-fixC-180">@item["TarafName"]</span></td>
+                            </tr>
+                        }
+                    }
+                </tbody></table>
+            </div>
+        </div>
+        break;
+
+    case "ListPersonFiltered":
+        <div class="secondArea p-2 w-min-330">
+            <div class="d-flex flex-wrap justify-content-between border-top border-secondary">
+                <div class="Area_Count w-fix-200">
+                    <span>تعداد : </span><span>@Model.ListPersons.Rows.Count </span>
+                </div>
+            </div>
+
+
+            <div class="header_Table">
+                <button type="button" class="btn_Icon footer_Right Icon_Red icofont-00x icofont-curved-double-right" title="اسکرول به راست" onclick="ScrollRight('@ViewData["Switch"]_FT');"></button>
+                <button type="button" class="btn_Icon footer_Left Icon_Red icofont-00x icofont-curved-double-left" title="اسکرول به چپ" onclick="ScrollLeft('@ViewData["Switch"]_FT');"></button>
+                <div id="@ViewData["Switch"]_FT" class="overflow-hidden" onscroll="ScrollSlave(this, '@ViewData["Switch"]_MS');">
+                    <table class="table grid-table">
+                        <thead>
+                            <tr>
+                                <th><span>#</span></th>
+                                <th><span class="w-fix-50">کد</span></th>
+                                <th><span class="w-fix-200">نام</span></th>
+                                <th><span class="w-fix-50">انتخاب</span></th>
+                                <th><span class="w-fix-150">همراه</span></th>
+                                <th><span class="w-fix-150">تلفن</span></th>
+                                <th><span class="w-fix-100">ماهیت</span></th>
+                            </tr>
+                        </thead>
+                    </table>
+                </div>
+            </div>
+            <div class="overflow-auto" id="@ViewData["Switch"]_MS" onscroll="ScrollSlave(this, '@ViewData["Switch"]_FT');">
+                <table class="table grid-table">
+                    <thead class="header_Tablehiden">
+                        <tr>
+                            <th><span>#</span></th>
+                            <th><span class="w-fix-50">کد</span></th>
+                            <th><span class="w-fix-200">نام</span></th>
+                            <th><span class="w-fix-50">انتخاب</span></th>
+                            <th><span class="w-fix-150">همراه</span></th>
+                            <th><span class="w-fix-150">تلفن</span></th>
+                            <th><span class="w-fix-100">ماهیت</span></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (DataRow item in Model.ListPersons.Rows)
+                        {
+                            { rowNumber++; }
+                            <tr onclick="RowSelect(this);">
+                                <td class="text-danger">@rowNumber</td>
+                                <td>@item["Cu_Person"]</td>
+                                <td><span class="w-fixC-200">@item["FirstName"] @item["LastName"]</span></td>
+                                <td>
+                                    <button type="button" class="btn_Icon Icon_Mor icofont-00x icofont-verification-check" title="انتخاب" onclick="SetValueSimpl('FindPersonId', '@item["Si"]'); SetTextMain('FindPersonName','@item["FirstName"] @item["LastName"]'); ClickBtn('MsgFrom_B_BtnClose')"></button>
+                                </td>
+                                <td><span class="w-fixC-150">@item["MobileNo"]</span></td>
+                                <td><span class="w-fixC-150">@item["PhoneNo"]</span></td>
+                                <td><span class="w-fixC-100">@item["Mahiyat"]</span></td>
+                            </tr>
+                        }
+
+                    </tbody>
+                </table>
+            </div>
+
+        </div>
+
+        break;
+
+
+    case "VaredeItems":
+        <div class="d-flex flex-wrap justify-content-between border-top border-secondary">
+            <div class="Area_Count w-fix-200">
+                <span>تعداد : </span><span>@Model.ListData.Rows.Count </span>
+            </div>
+            <div class="pt-2">
+                <h5>@(ViewData["KndForm"]?.ToString() == "S" ? "اقلام صادره از انبار" : ViewData["KndForm"]?.ToString() == "V" ? "اقلام وارده به انبار" : "اقلام انتقالی به انبار مقصد")</h5>
+            </div>
+            <div class="Area_Print d-flex">
+                @if (ViewData["KndForm"]?.ToString() != "V")
+                {
+                    <button type="button" class="BTN btn_Top btn_Blue w-fix-250" onclick="ClickBtn('FormBOMSearchBtn');"><span>محاسبه مواد از روی الگو</span><i class="icofont-00x icofont-cubes"></i> </button>
+                }
+                <button type="button" class="BTN btn_Top btn_Blue2 w-fix-150" onclick="ClickBtn('FormProductSearchBtn');"><span>افزودن کالا</span><i class="icofont-00x icofont-plus"></i> </button>
+            </div>
+        </div>
+        <div class="header_Table">
+            <button type="button" class="btn_Icon footer_Right Icon_Red icofont-00x icofont-curved-double-right" title="اسکرول به راست" onclick="ScrollRight('@ViewData["Switch"]_FT');"></button>
+            <button type="button" class="btn_Icon footer_Left Icon_Red icofont-00x icofont-curved-double-left" title="اسکرول به چپ" onclick="ScrollLeft('@ViewData["Switch"]_FT');"></button>
+            <div id="@ViewData["Switch"]_FT" class="overflow-hidden" onscroll="ScrollSlave(this, '@ViewData["Switch"]_MS');">
+                <table class="table grid-table">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th><span class="w-fix-300">کالا</span></th>
+                            <th><span class="w-fix-100">مقدار @(ViewData["KndForm"]?.ToString() == "S" ? "صادره" : "وارده")</span></th>
+                            <th><span class="w-fix-100">بسته بندی</span></th>
+                            <th><span class="w-fix-300">توضیحات</span></th>
+                            <th><span class="w-fix-100">عملیات</span></th>
+                        </tr>
+                    </thead>
+                </table>
+            </div>
+        </div>
+        <div class="overflow-auto" id="@ViewData["Switch"]_MS" onscroll="ScrollSlave(this, '@ViewData["Switch"]_FT');">
+            <table class="table grid-table">
+                <thead class="header_Tablehiden">
+                    <tr>
+                        <th>#</th>
+                        <th><span class="w-fix-300">کالا</span></th>
+                        <th><span class="w-fix-100">مقدار @(ViewData["KndForm"]?.ToString() == "S" ? "صادره" : "وارده")</span></th>
+                        <th><span class="w-fix-100">بسته بندی</span></th>
+                        <th><span class="w-fix-300">توضیحات</span></th>
+                        <th><span class="w-fix-100">عملیات</span></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model.ListData.Rows.Count == 0)
+                    {
+                        <tr><td colspan="7" class="text-center text-danger">هنوز کالایی به درخواست اضافه نشده است.</td></tr>
+                    }
+                    else
+                    {
+                        foreach (DataRow item in Model.ListData.Rows)
+                        {
+                            rowNumber++;
+                            <tr id="Item_@item["Si"]">
+                                @if (ViewData["IDSanad"].ToString() != "0")
+                                {
+                                    <td class="text-danger">@item["Radif"]</td>
+                                    <td><span class="w-fixC-300 text-start"><span>@item["Tp_Product"]</span><span class="text_line23">@item["Cu_Product"]</span> </span></td>
+                                    <td><span class="w-fixC-100 ltr">@(ViewData["KndForm"]?.ToString() == "S" ? item["MeghdarSadere"].ToComma() : item["MeghdarVarede"].ToComma())</span></td>
+                                    <td><span class="w-fixC-100">@item["BasteBandi"]</span></td>
+                                    <td><span class="w-fixC-300">@item["Tozihat"]</span></td>
+                                }
+                                else
+                                {
+                                    <td class="text-danger">@rowNumber</td>
+                                    <td><span class="w-fixC-300 text-start"><span>@item["Tp_Product"]</span><span class="text_line23">@item["Cu_Product"]</span> </span></td>
+                                    <td><span class="w-fixC-100 ltr">@item["Nq"].ToComma()</span></td>
+                                    <td><span class="w-fixC-100">@item["BasteBandi"]</span></td>
+                                    <td><span class="w-fixC-300">@item["Note"]</span></td>
+                                }
+                                <td><span class="w-fixC-100"><button type="button" class="btn_Icon Icon_Red icofont-00x icofont-bin" title="حذف ردیف" onclick="ClickBtnSimpl('RemoveDtItemBtn','@item["Si"]');"></button></span></td>
+                            </tr>
+                        }
+                    }
+
+                </tbody>
+            </table>
+        </div>
+        break;
+
+    case "ProductSearch":
+        <form hidden method="get" data-ajax="true" data-ajax-method="get"
+              data-ajax-begin="MsgFormSpinner('C','انتخاب اسناد تعهد تولید پیمانکاران','چند لحظه صبر کنید');"
+              data-ajax-url="?handler=ProductOpenList"
+              data-ajax-update="#MsgForm_C_MATN">
+
+            <input type="submit" hidden id="FindProductOpenListBtn" name="Id_Kala" />
+        </form>
+
+        <div class="d-flex flex-wrap justify-content-center gap-3">
+            @foreach (DataRow product in Model.ListProducts.Rows)
+            {
+                { Rang = (Rang == "alert-primary") ? "alert-secondary" : "alert-primary"; }
+                <div id="PRD_@product["Si"]" class="w-max-350 alert @Rang">
+                    <h5 class="text-start"><span class="font-12">کد: </span>@product["Cu_Product"]</h5>
+                    <h5>@product["Tp_Product"]</h5>
+                    <hr />
+                    <div class="d-flex">
+                        <span class="w-fix-125 text-end pe-1">بسته بندی : </span>
+                        <select class="control-input flex-fill" id="Box_@product["Si"]">
+                            @foreach (DataRow UNT in Model.ListUNT.Rows)
+                            {
+                                if (product["Si"].ToString() == UNT["Si_Product"].ToString())
+                                {
+                                    <option value="@UNT["Si"]">@UNT["Title"]</option>
+                                }
+                            }
+
+                        </select>
+                    </div>
+                    <div class="d-flex">
+                        <span class="w-fix-125 text-end pe-1">مقدار : </span>
+                        <input class="control-input ltr text-center flex-fill" id="Quantity_@product["Si"]" type="tel" min="1" value="0" onkeyup="AddComma(this)" />
+                    </div>
+                    <div class="d-flex">
+                        <span class="w-fix-125 text-end pe-1">شرح : </span>
+                        <textarea class="control-input-Area ltr text-center flex-fill" id="Tp_@product["Si"]"></textarea>
+                    </div>
+
+
+
+                    <span class="control-label">از تعهد تولید : </span>
+                    <div class="d-flex align-items-stretch gap-2">
+
+                        <div id="FindProductOpenList_@product["Si"]"
+                             class="form-control d-flex align-items-center bg-light"
+                            style="min-height:46px;">
+                         <span>برای وارده از پیمانکار، کالای تعهد تولید را انتخاب کنید</span>
+
+                        </div>
+
+                        <button type="button"
+                                class="BTN btn_Pill btn_Blue2 flex-shrink-0"
+                                style="min-width:48px;"
+                                title="لیست تعهد تولید پیمانکاران"
+                                onclick="ClickBtnSimpl('FindProductOpenListBtn', '@product["Si"]');">
+
+                            <i class="icofont-2x icofont-search-2"></i>
+
+                        </button>
+
+                        <input type="hidden" id="DocProduct_@product["Si"]" />
+                    </div>
+
+                    <div class="text-end p-3">
+                        <button type="submit" title="ثبت شود" class="BTN btn_Normal btn_Brown w-fix-150"
+                                onclick="ClickBtnSimplValue('AddAnbarDocDtItemBtn','@product["Si"]','AnbarDocDtItemBox','Box_@product["Si"]','AnbarDocDtItemNQ','Quantity_@product["Si"]','AnbarDocDtItemTP','Tp_@product["Si"]','AnbarDocDtItemDocProduct','DocProduct_@product["Si"]');">
+                            <span>ثبت شود </span><i class="icofont-2x icofont-checked"></i>
+                        </button>
+                    </div>
+                </div>
+            }
+
+        </div>
+        break;
+
+    case "AnbarDocProduct_OpenList":
+        <div class="secondArea p-2 w-min-330">
+            <div class="d-flex flex-wrap justify-content-between border-top border-secondary">
+                <div class="Area_Count w-fix-200"><span>تعداد : </span><span>@Model.ListBOM.Rows.Count</span></div>
+            </div>
+            <div class="header_Table">
+                <button type="button" class="btn_Icon footer_Right Icon_Red icofont-00x icofont-curved-double-right" title="اسکرول به راست" onclick="ScrollRight('@ViewData["Switch"]_FT');"></button>
+                <button type="button" class="btn_Icon footer_Left Icon_Red icofont-00x icofont-curved-double-left" title="اسکرول به چپ" onclick="ScrollLeft('@ViewData["Switch"]_FT');"></button>
+                <div id="@ViewData["Switch"]_FT" class="overflow-hidden" onscroll="ScrollSlave(this, '@ViewData["Switch"]_MS');">
+                    <table class="table grid-table">
+                        <thead>
+                            <tr>
+                                <th><span class="w-fix-200">پیمانکار</span></th>
+                                <th><span class="w-fix-75">انتخاب</span></th>
+                                <th><span class="w-fix-100">تاریخ</span></th>
+                                <th><span class="w-fix-100">شماره فاکتور</span></th>
+                                <th><span class="w-fix-350">عنوان الگو</span></th>
+                                <th><span class="w-fix-100">تعهد</span></th>
+                                <th><span class="w-fix-100">دریافت شده</span></th>
+                                <th><span class="w-fix-100">مانده</span></th>
+                            </tr>
+                        </thead>
+                    </table>
+                </div>
+            </div>
+            <div class="overflow-auto" id="@ViewData["Switch"]_MS" onscroll="ScrollSlave(this, '@ViewData["Switch"]_FT');">
+                <table class="table grid-table">
+                    <thead class="header_Tablehiden">
+                        <tr>
+                            <th><span class="w-fix-200">پیمانکار</span></th>
+                            <th><span class="w-fix-75">انتخاب</span></th>
+                            <th><span class="w-fix-100">تاریخ</span></th>
+                            <th><span class="w-fix-100">شماره فاکتور</span></th>
+                            <th><span class="w-fix-350">عنوان الگو</span></th>
+                            <th><span class="w-fix-100">تعهد</span></th>
+                            <th><span class="w-fix-100">دریافت شده</span></th>
+                            <th><span class="w-fix-100">مانده</span></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (Model.ListBOM.Rows.Count == 0)
+                        {
+                            <tr><td colspan="8" class="text-center text-danger font-20">برای این کالا تعهد تولید پیدا نشد.</td></tr>
+                        }
+                        else
+                        {
+                            foreach (DataRow item in Model.ListBOM.Rows)
+                            {
+                                <tr>
+                                    <td><span class="w-fixC-200">@item["NameTaraf"]</span></td>
+                                    <td><span class="w-fixC-75">
+                                            <button type="button" 
+                                                class="btn_Icon Icon_Mor icofont-00x icofont-verification-check" 
+                                                title="انتخاب سند"
+                                                    onclick="SetValueSimpl('DocProduct_@item["Id_Kala"]','@item["Id_DocProduct"]'); SetTextMain('FindProductOpenList_@item["Id_Kala"]',' @item["TarafName"] - @item["Code"] - @item["DDate"] - @item["OnvanOlgu"] - مقدار باقی مانده: @item["MeghdarMande"].ToComma()'); ClickBtn('MsgFrom_C_BtnClose');">
+                                            </button>
+                                        </span>
+                                    </td>
+                                    <td><span class="w-fixC-100">@item["DDate"]</span></td>
+                                    <td><span class="w-fixC-100">@item["Code"]</span></td>
+                                    <td><span class="w-fixC-350">@item["OnvanOlgu"]</span></td>
+                                    <td><span class="w-fixC-100">@Html.Raw(@item["Meghdar"].ToCommaAshar())</span></td>
+                                    <td><span class="w-fixC-100">@Html.Raw(@item["Daryafti"].ToCommaAshar())</span></td>
+                                    <td><span class="w-fixC-100">@Html.Raw(@item["MeghdarMande"].ToCommaAshar())</span></td>
+                                </tr>
+                            }
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        break;
+
+    case "FormProductSearch":
+        <section class="secondAreaSection w-min-mediaForm">
+            <form method="get" data-ajax="true" data-ajax-method="get"
+                  data-ajax-begin="SpinnerShow('ProductSearchResults','در حال جستجوی کالا');"
+                  data-ajax-url="?handler=ProductSearch"
+                  data-ajax-update="#ProductSearchResults">
+
+                <div class="d-flex gap-2">
+                    <input class="control-input text-center" name="Filter" value="" placeholder="کد یا نام کالا" />
+                    <button type="submit" class="BTN btn_Pill btn_Blue2 w-fix-150"><i class="icofont-2x icofont-search-2"></i> جستجو</button>
+                </div>
+            </form>
+            <hr />
+            <div id="ProductSearchResults" class="mt-3">
+                <div class="alert alert-primary w-max-1000 mx-auto">
+                    <h5 class="pb-2">راهنمای سریع جستجوی کالا</h5>
+                    <ul class="mb-0">
+                        <li>قسمتی از کد و یا نام کالا را بنویسید و بر روی دکمه <button type="button" class="BTN btn_Pill btn_Blue2 w-fix-150"><i class="icofont-2x icofont-search-2"></i> جستجو</button> کلیک کنید.</li>
+                        <li>سپس در تگ های کالاهای پیدا شده نوع بسته بندی یا واحد را انتخاب کنید و مقدار آن را بنویسید</li>
+                        <li>اگر کالا را از پیمانکار دریافت میکنید، لازم است که سند صادره به پیمانکار و الگوی تولید کالا را انتخاب کنید</li>
+                        <li>
+                            در انتها بر روی دکمه <button type="submit" title="ثبت شود" class="BTN btn_Normal btn_Brown w-fix-150"><span>ثبت شود </span><i class="icofont-2x icofont-checked"></i></button> در همان تگ کلیک کنید تا کالا به لیست سند اضافه شود
+                        </li>
+                        <li>برای بستن فرم انتخاب کالا روی علامت <span class="btn_IconPill Icon_Brown icofont-3x icofont-close-circled"></span> کلیک کنید</li>
+                    </ul>
+                </div>
+            </div>
+
+        </section>
+        break;
+
+    case "FormBOMSearch":
+        <section class="secondAreaSection w-min-mediaForm">
+            <form method="get" data-ajax="true" data-ajax-method="get"
+                  data-ajax-begin="SpinnerShow('BOMSearchResults','در حال جستجوی الگوهای تولید');"
+                  data-ajax-url="?handler=BOMSearch"
+                  data-ajax-update="#BOMSearchResults">
+
+                <div class="d-flex gap-2">
+                    <input class="control-input text-center" name="Filter" value="" placeholder="کد یا نام کالا و یا عنوان الگو" />
+                    <button type="submit" class="BTN btn_Pill btn_Blue2 w-fix-150"><i class="icofont-2x icofont-search-2"></i> جستجو</button>
+                </div>
+            </form>
+            <hr />
+            <div id="BOMSearchResults" class="mt-3">
+                <div class="alert alert-primary w-max-1000 mx-auto">
+                    <h5 class="pb-2">راهنمای سریع جستجوی الگوی تولید</h5>
+                    <ul class="mb-0">
+                        <li>قسمتی از عنوان الگوی تولید را بنویسید و بر روی دکمه <button type="button" class="BTN btn_Pill btn_Blue2 w-fix-150"><i class="icofont-2x icofont-search-2"></i> جستجو</button> کلیک کنید.</li>
+
+                        <li>سپس از بین الگوهای تولید پیدا شده، الگوی مورد نظر را انتخاب کنید.</li>
+
+                        <li>مقدار محصول موردنظر برای تولید را بنویسید و بر روی دکمه <button type="button" title="نمایش کالاهای در الگو" class="BTN btn_Normal btn_Brown w-fix-200"><span>کالاهای در الگو </span><i class="icofont-2x icofont-checked"></i></button> کلیک کنید.</li>
+
+                        <li>اگر می‌خواهید فقط اقلامی که مستقیماً در الگوی تولید محصول انتخاب‌شده تعریف شده‌اند محاسبه شوند، روی دکمه <span class="text-danger">محاسبه مستقیم</span> کلیک کنید. در این روش، الگوی تولید اقلام زیرمجموعه بررسی نمی‌شود.</li>
+
+                        <li>اگر می‌خواهید الگوی تولید نیم‌ساخته‌های زیرمجموعه نیز بررسی شود و تمام مواد و اقلام موردنیاز در نهایت استخراج شوند، روی دکمه <span class="text-danger">محاسبه تودرتو</span> کلیک کنید.</li>
+
+                        <li>برای بستن فرم انتخاب الگوی تولید، روی علامت <span class="btn_IconPill Icon_Brown icofont-3x icofont-close-circled"></span> کلیک کنید.</li>
+                    </ul>
+                </div>
+            </div>
+
+        </section>
+        break;
+
+    case "BOMSearch":
+        <div class="d-flex flex-wrap justify-content-center gap-3">
+            @foreach (DataRow bom in Model.ListBOM.Rows)
+            {
+                { Rang = (Rang == "alert-primary") ? "alert-secondary" : "alert-primary"; }
+                <div id="PRD_@bom["Si"]" class="w-max-350 alert @Rang">
+                    <div class="d-flex">
+                        <span class="control-labelDark">کد محصول</span>
+                        <h5 class="flex-fill text-center">@bom["Cu_Product"]</h5>
+                    </div>
+                    <div>
+                        <span class="control-labelDark">نام محصول</span>
+                        <h5>@bom["Tp_Product"]</h5>
+                    </div>
+                    <div>
+                        <span class="control-labelDark">عنوان الگو</span>
+                        <h5 class="text-primary">@bom["OnvanOlgu"]</h5>
+                    </div>
+
+                    <hr />
+                    <div class="d-flex">
+                        <span class="w-fix-125 text-end pe-1">تعداد الگو : </span>
+                        <input class="control-input ltr text-center flex-fill" id="NqBom_@bom["Si"]" type="tel" min="1" value="0" onkeyup="AddComma(this)" />
+                    </div>
+                    <div class="d-flex">
+                        <span class="w-fix-125 text-end pe-1">شرح : </span>
+                        <textarea class="control-input-Area ltr text-center flex-fill" id="Tp_@bom["Si"]"></textarea>
+                    </div>
+
+
+                    <div class="text-end p-3">
+                        <button type="submit" title="وارد الگوی نیم‌ساخته‌های زیرمجموعه می‌شود و در نهایت تمام مواد موردنیاز را استخراج می‌کند." class="BTN btn_Normal btn_Brown w-fix-200"
+                                onclick="SetValueSimpl('CalcBomItemKnd','T'); ClickBtnSimplValue('CalcBomItemBtn','@bom["Si"]','CalcBomItemNQ','NqBom_@bom["Si"]','CalcBomItemTP','Tp_@bom["Si"]');">
+                            <span>محاسبه تودرتو</span><i class="icofont-2x icofont-checked"></i>
+                        </button>
+                        <button type="submit" title="فقط اقلام تعریف ‌شده در الگوی همان محصول را استخراج می‌کند؛ حتی اگر بعضی از آن‌ها نیم‌ساخته باشند." class="BTN btn_Normal btn_Brown w-fix-200"
+                                onclick="SetValueSimpl('CalcBomItemKnd','M'); ClickBtnSimplValue('CalcBomItemBtn','@bom["Si"]','CalcBomItemNQ','NqBom_@bom["Si"]','CalcBomItemTP','Tp_@bom["Si"]');">
+                            <span>محاسبه مستقیم</span><i class="icofont-2x icofont-checked"></i>
+                        </button>
+                    </div>
+                </div>
+            }
+        </div>
+        break;
+
+    case "TahlilBOM":
+        <section class="secondAreaSection w-min-mediaForm">
+            <div class="d-flex flex-wrap">
+                <span class="control-label">کد محصول</span>
+                <h5>@Model.RowData["Cu_Product"]</h5>
+            </div>
+            <div class="d-flex flex-wrap">
+                <span class="control-label">نام محصول</span>
+                <h5>@Model.RowData["Tp_Product"]</h5>
+            </div>
+            <div class="d-flex flex-wrap">
+                <span class="control-label">عنوان الگو</span>
+                <h5 class="text-warning">@Model.RowData["OnvanOlgu"]</h5>
+            </div>
+
+            <hr />
+            <div class="row">
+                <div class="col-4">
+                    <div class="d-flex">
+                        <span class="w-fix-125 text-end pe-1">تعداد الگو : </span>
+                        <span class="flex-fill">@ViewData["Quantity"]?.ToComma()</span>
+                    </div>
+                </div>
+                <div class="col-8">
+                    <div class="d-flex">
+                        <span class="w-fix-125 text-end pe-1">شرح : </span>
+                        <span class="text-center flex-fill">@ViewData["Sharh"]</span>
+                    </div>
+                </div>
+
+            </div>
+            <div class="d-flex flex-wrap gap-3">
+                <span class="w-fix-125 text-end pe-1">نحوه محاسبه : </span>
+                <span>@ViewData["KND"]</span>
+                <span>@ViewData["KNDTp"]</span>
+            </div>
+
+            <form asp-antiforgery="true" method="post"
+                  data-ajax="true" data-ajax-method="post"
+                  data-ajax-begin="SpinnerShowForm('در حال افزودن کالاهای لیست الگو');"
+                  data-ajax-url="?handler=AcceptBomItems"
+                  data-ajax-ReportBtn="AnbarDocItemsRefreshBtn"
+                  data-ajax-success="JsonClose_B">
+
+                <input type="hidden" name="IDSanad" value="@ViewData["IDSanad"]" />
+                <input type="hidden" name="KndForm" value="@ViewData["KndForm"]" />
+                <div class="text-end p-3">
+                    <button type="submit" title="ثبت شود" class="BTN btn_Normal btn_Brown w-fix-150"><span>ثبت شود </span><i class="icofont-2x icofont-checked"></i></button>
+                </div>
+
+            </form>
+
+            <div class="mt-3">
+                <div class="d-flex flex-wrap justify-content-between border-top border-secondary">
+                    <div class="Area_Count w-fix-200">
+                        <span>تعداد : </span><span>@Model.ListBOM.Rows.Count </span>
+                    </div>
+                </div>
+
+
+                <div class="header_Table">
+                    <button type="button" class="btn_Icon footer_Right Icon_Red icofont-00x icofont-curved-double-right" title="اسکرول به راست" onclick="ScrollRight('@ViewData["Switch"]_FT');"></button>
+                    <button type="button" class="btn_Icon footer_Left Icon_Red icofont-00x icofont-curved-double-left" title="اسکرول به چپ" onclick="ScrollLeft('@ViewData["Switch"]_FT');"></button>
+                    <div id="@ViewData["Switch"]_FT" class="overflow-hidden" onscroll="ScrollSlave(this, '@ViewData["Switch"]_MS');">
+                        <table class="table grid-table">
+                            <thead>
+                                <tr>
+                                    <th><span>#</span></th>
+                                    <th><span class="w-fix-300">کالا</span></th>
+                                    <th><span class="w-fix-50">مقدار</span></th>
+                                    <th><span class="w-fix-100">واحد</span></th>
+                                    <th><span class="w-fix-100">موجودی انبار</span></th>
+                                </tr>
+                            </thead>
+                        </table>
+                    </div>
+                </div>
+                <div class="overflow-auto" id="@ViewData["Switch"]_MS" onscroll="ScrollSlave(this, '@ViewData["Switch"]_FT');">
+                    <table class="table grid-table">
+                        <thead class="header_Tablehiden">
+                            <tr>
+                                <th><span>#</span></th>
+                                <th><span class="w-fix-300">کالا</span></th>
+                                <th><span class="w-fix-50">مقدار</span></th>
+                                <th><span class="w-fix-100">واحد</span></th>
+                                <th><span class="w-fix-100">موجودی انبار</span></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (DataRow item in Model.ListBOM.Rows)
+                            {
+                                { rowNumber++; }
+                                <tr onclick="RowSelect(this);">
+                                    <td class="text-danger">@rowNumber</td>
+                                    <td><span class="w-fixC-300 text-start">@item["Tp_Product"] <span class="text_line23">@item["Cu_Product"]</span></span></td>
+                                    <td><span class="w-fixC-50">@item["Nq"].ToComma()</span></td>
+                                    <td><span class="w-fixC-100">@item["BasteBandi"]</span></td>
+                                    <td><span class="w-fixC-100">xxx</span></td>
+                                </tr>
+                            }
+
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+        </section>
+        break;
+
+
+    case "KardexSearch":
+        <div class="secondArea p-2 w-min-330">
+            <div class="d-flex flex-wrap justify-content-between border-top border-secondary">
+                <div class="Area_Count w-fix-200">
+                    <span>تعداد : </span><span>@Model.ListProducts.Rows.Count </span>
+                </div>
+            </div>
+
+
+            <div class="header_Table">
+                <button type="button" class="btn_Icon footer_Right Icon_Red icofont-00x icofont-curved-double-right" title="اسکرول به راست" onclick="ScrollRight('@ViewData["Switch"]_FT');"></button>
+                <button type="button" class="btn_Icon footer_Left Icon_Red icofont-00x icofont-curved-double-left" title="اسکرول به چپ" onclick="ScrollLeft('@ViewData["Switch"]_FT');"></button>
+                <div id="@ViewData["Switch"]_FT" class="overflow-hidden" onscroll="ScrollSlave(this, '@ViewData["Switch"]_MS');">
+                    <table class="table grid-table">
+                        <thead>
+                            <tr>
+                                <th><span>#</span></th>
+                                <th><span class="w-fix-100">کد</span></th>
+                                <th><span class="w-fix-50">انتخاب</span></th>
+                                <th><span class="w-fix-300">نام</span></th>
+                            </tr>
+                        </thead>
+                    </table>
+                </div>
+            </div>
+            <div class="overflow-auto" id="@ViewData["Switch"]_MS" onscroll="ScrollSlave(this, '@ViewData["Switch"]_FT');">
+                <table class="table grid-table">
+                    <thead class="header_Tablehiden">
+                        <tr>
+                            <th><span>#</span></th>
+                            <th><span class="w-fix-100">کد</span></th>
+                            <th><span class="w-fix-50">انتخاب</span></th>
+                            <th><span class="w-fix-300">نام</span></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (DataRow item in Model.ListProducts.Rows)
+                        {
+                            { rowNumber++; }
+                            <tr onclick="RowSelect(this);">
+                                <td class="text-danger">@rowNumber</td>
+                                <td><span class="w-fixC-100">@item["Cu_Product"]</span></td>
+                                <td><span class="w-fixC-50"><button type="button" class="btn_Icon Icon_Mor icofont-00x icofont-verification-check" title="انتخاب" onclick="SetValueSimpl('FindKalaIdKardex', '@item["Si"]'); SetTextMain('FindKalaKardex','@item["Cu_Product"] @item["Tp_Product"]'); ClickBtn('MsgFrom_A_BtnClose')"></button></span></td>
+                                <td><span class="">@item["Tp_Product"]</span></td>
+                            </tr>
+                        }
+
+                    </tbody>
+                </table>
+            </div>
+
+        </div>
+        break;
+
+    case "FormProductKardexSearch":
+        <section class="secondAreaSection w-min-mediaForm">
+            <form method="get" data-ajax="true" data-ajax-method="get"
+                  data-ajax-begin="SpinnerShow('ProductKardexSearchResults','در حال جستجوی کالا');"
+                  data-ajax-url="?handler=ProductKardexSearch"
+                  data-ajax-update="#ProductKardexSearchResults">
+
+                <div class="d-flex gap-2">
+                    <input class="control-input text-center" name="Filter" value="" placeholder="کد یا نام کالا" />
+                    <button type="submit" class="BTN btn_Pill btn_Blue2 w-fix-150"><i class="icofont-2x icofont-search-2"></i> جستجو</button>
+                </div>
+            </form>
+            <hr />
+            <div id="ProductKardexSearchResults" class="mt-3">
+                <div class="alert alert-primary w-max-1000 mx-auto">
+                    <h5 class="pb-2">راهنمای سریع جستجوی کالا</h5>
+                    <ul class="mb-0">
+                        <li>قسمتی از کد و یا نام کالا را بنویسید و بر روی دکمه <button type="button" class="BTN btn_Pill btn_Blue2 w-fix-150"><i class="icofont-2x icofont-search-2"></i> جستجو</button> کلیک کنید.</li>
+                        <li>کالای مورد نظر را از لیست گزارش انتخاب کنید</li>
+                    </ul>
+                </div>
+            </div>
+
+        </section>
+        break;
+
+    case "KardexReport":
+        <div class="d-flex flex-wrap justify-content-between border-top border-secondary">
+            <div class="Area_Count w-fix-200"><span>تعداد : </span><span>@Model.ListData.Rows.Count</span></div>
+        </div>
+        <div class="header_Table">
+            <button type="button" class="btn_Icon footer_Right Icon_Red icofont-00x icofont-curved-double-right" title="اسکرول به راست" onclick="ScrollRight('@ViewData["Switch"]_FT');"></button>
+            <button type="button" class="btn_Icon footer_Left Icon_Red icofont-00x icofont-curved-double-left" title="اسکرول به چپ" onclick="ScrollLeft('@ViewData["Switch"]_FT');"></button>
+            <div id="@ViewData["Switch"]_FT" class="overflow-hidden" onscroll="ScrollSlave(this, '@ViewData["Switch"]_MS');">
+                <table class="table grid-table">
+                    <thead>
+                        <tr>
+                            <th><span class="w-fix-100">تاریخ</span></th>
+                            <th><span class="w-fix-100">شماره سند</span></th>
+                            <th><span class="w-fix-150">نوع فرم</span></th>
+                            <th><span class="w-fix-180">نوع سند</span></th>
+                            <th><span class="w-fix-50">ردیف</span></th>
+                            <th><span class="w-fix-150">انبار</span></th>
+                            <th><span class="w-fix-100">نوع گردش</span></th>
+                            <th><span class="w-fix-150">واحد بسته‌بندی</span></th>
+                            <th><span class="w-fix-100">ضریب</span></th>
+                            <th><span class="w-fix-150">واحد اصلی</span></th>
+                            <th><span class="w-fix-125">مقدار وارده</span></th>
+                            <th><span class="w-fix-125">مقدار صادره</span></th>
+                            <th><span class="w-fix-150">وارده اصلی</span></th>
+                            <th><span class="w-fix-150">صادره اصلی</span></th>
+                            <th><span class="w-fix-150">موجودی</span></th>
+                            <th><span class="w-fix-200">طرف حساب</span></th>
+                            <th><span class="w-fix-300">توضیحات هدر</span></th>
+                            <th><span class="w-fix-300">توضیحات ردیف</span></th>
+                        </tr>
+                    </thead>
+                </table>
+            </div>
+        </div>
+        <div class="overflow-auto" id="@ViewData["Switch"]_MS" onscroll="ScrollSlave(this, '@ViewData["Switch"]_FT');">
+            <table class="table grid-table">
+                <thead class="header_Tablehiden">
+                    <tr>
+                        <th><span class="w-fix-100">تاریخ</span></th>
+                        <th><span class="w-fix-100">شماره سند</span></th>
+                        <th><span class="w-fix-150">نوع فرم</span></th>
+                        <th><span class="w-fix-180">نوع سند</span></th>
+                        <th><span class="w-fix-50">ردیف</span></th>
+                        <th><span class="w-fix-150">انبار</span></th>
+                        <th><span class="w-fix-100">نوع گردش</span></th>
+                        <th><span class="w-fix-150">واحد بسته‌بندی</span></th>
+                        <th><span class="w-fix-100">ضریب</span></th>
+                        <th><span class="w-fix-150">واحد اصلی</span></th>
+                        <th><span class="w-fix-125">مقدار وارده</span></th>
+                        <th><span class="w-fix-125">مقدار صادره</span></th>
+                        <th><span class="w-fix-150">وارده اصلی</span></th>
+                        <th><span class="w-fix-150">صادره اصلی</span></th>
+                        <th><span class="w-fix-150">موجودی</span></th>
+                        <th><span class="w-fix-200">طرف حساب</span></th>
+                        <th><span class="w-fix-300">توضیحات هدر</span></th>
+                        <th><span class="w-fix-300">توضیحات ردیف</span></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model.ListData.Rows.Count == 0)
+                    {
+                        <tr><td colspan="20" class="text-center text-danger font-20">گردشی با شرایط انتخاب‌شده پیدا نشد.</td></tr>
+                    }
+                    else
+                    {
+                        foreach (DataRow item in Model.ListData.Rows)
+                        {
+                            <tr>
+                                <td><span class="w-fixC-100 text-end">@item["DDate"]<span class="text_line21 text-start">@item["TTime"]</span></span></td>
+                                <td><span class="w-fixC-100">@item["Code"]</span></td>
+                                <td><span class="w-fixC-150">@item["KndFormName"]</span></td>
+                                <td><span class="w-fixC-180">@item["KndDocName"]</span></td>
+                                <td><span class="w-fixC-50">@item["Radif"]</span></td>
+                                <td><span class="w-fixC-150">@item["NameAnbar"]</span></td>
+                                <td><span class="w-fixC-100">@item["KndMoveTp"]</span></td>
+                                <td><span class="w-fixC-150">@item["UnitTitle"]</span></td>
+                                <td><span class="w-fixC-100">@item["Zarib"]</span></td>
+                                <td><span class="w-fixC-150">@item["MainUnitTitle"]</span></td>
+                                <td><span class="w-fixC-125">@item["MeghdarVarede"]</span></td>
+                                <td><span class="w-fixC-125">@item["MeghdarSadere"]</span></td>
+                                <td><span class="w-fixC-150">@item["MeghdarVaredeBase"]</span></td>
+                                <td><span class="w-fixC-150">@item["MeghdarSadereBase"]</span></td>
+                                <td><span class="w-fixC-150">@item["Mojoodi"]</span></td>
+                                <td><span class="w-fixC-200">@item["NameTaraf"]</span></td>
+                                <td><span class="w-fixC-300">@item["TozihatHd"]</span></td>
+                                <td><span class="w-fixC-300">@item["TozihatDt"]</span></td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+        break;
+}

@@ -372,16 +372,7 @@ namespace Sarmad.Pages.Base
 
         public async Task<IActionResult> OnGetFormFindPerson()
         {// فرم پیدا کردن کاربر
-            try
-            {
-                ViewData["Switch"] = "FormFindPerson";
-            }
-            catch (Exception ex)
-            {
-                ViewData["ERRComm"] = await DBS.LogErrorSaveAsync(ProcName, Params, Center.GetUserId(Request.Cookies["User.Sarmad.ir"]), FormId, MethodBase.GetCurrentMethod().Name, ex.Message);
-                ViewData["ERRRes"] = ex.Message;
-                ViewData["Switch"] = "Error"; VU = "_CommonView";
-            }
+            ViewData["Switch"] = "FormFindPerson";
 
             return new PartialViewResult
             {

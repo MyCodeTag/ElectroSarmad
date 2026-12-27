@@ -2584,7 +2584,7 @@ margin-left: auto !important;
 
 .bg-Learn {
     padding: 10px;
-    background-color: #17a2b8;
+    background-color: #17a2b8 !important;
     border-radius: 5px 5px 5px 20px;
     border-bottom: groove;
     border-right: groove;

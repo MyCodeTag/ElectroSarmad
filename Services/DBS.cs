@@ -113,26 +113,6 @@ namespace Sarmad.Services
             return rowData[Res].ToString();
         }
 
-
-        //public static async Task<DataTable> GetReportDataAsync(string ComText)
-        //{
-        //    DataTable repTable = new DataTable("RES");
-
-        //    using (SqlConnection conn = GetSarmadConnection())
-        //    {
-        //        if (conn.State != ConnectionState.Open)
-        //            await conn.OpenAsync();
-
-        //        using SqlCommand cmd = new SqlCommand(ComText, conn);
-
-        //        using (SqlDataReader reader = await cmd.ExecuteReaderAsync())
-        //        {
-        //            repTable.Load(reader);
-        //        }
-        //    }
-        //    return repTable;
-        //}
-
         public static async Task<DataRow> GetReportRowAsync(string procName, Dictionary<string, object>? inputValues = null)
         {
             var listData = await DBS.GetReportAsync(procName, inputValues);
@@ -287,48 +267,6 @@ namespace Sarmad.Services
             }
         }
 
-        //public static async Task<bool> CheckToken(string Cooki, UserInfo userInfo)
-        //{ // کنترل اینکه آیا کاربر لاگین کرده است؟
-        //    try
-        //    {
-
-        //        userInfo.Token = Cooki.ToString();
-        //        Dictionary<string, object> Param = new Dictionary<string, object>
-        //        {
-        //            { "@Token",userInfo.Token},
-        //        };
-        //        var chektoken = await GetReportRowAsync("CheckToken", Param);
-        //        if (chektoken != null) {
-        //            if (chektoken["IsActive"].ToString() == "Y")
-        //            {
-        //                userInfo.Active = chektoken["IsActive"].ToString();
-        //                userInfo.Si = int.Parse(chektoken["Si"].ToString());
-        //                userInfo.Name = chektoken["FullName"].ToString();
-        //                userInfo.UserName = chektoken["UserName"].ToString();
-        //                userInfo.Knd = chektoken["Kind"].ToString();
-        //                return  true;
-        //            }
-        //            else
-        //            {
-        //                userInfo.Active = "N";
-        //                return false;
-        //            }
-        //        }
-        //        else
-        //        {
-        //            userInfo.Si = 0;
-        //            userInfo.Active = "N";
-        //            return false;
-        //        }
-        //    }
-        //    catch
-        //    {
-        //        userInfo.Si = 0;
-        //        userInfo.Active = "N";
-        //        return false;
-        //    };
-
-        //}
         public static async Task<string> Emruzasync()
         {
             return await GetReportResultAsync("GetToday", null, "Today");

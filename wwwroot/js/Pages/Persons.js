@@ -10,7 +10,7 @@ function PersonGrp_2(G) {
     SetValueSimpl('PersonGrp', STR);
 }
 
-function SetPersonGrp_2(GRP) {
+function SetPersonGrp(GRP) {
     if (GRP.includes('A')) { $("#PersonGrpImg_A").attr('src', '/images/Btn_Yes.jpg'); SetValueSimplMain('PersonGrp_A', 'Y'); };
     if (GRP.includes('B')) { $("#PersonGrpImg_B").attr('src', '/images/Btn_Yes.jpg'); SetValueSimplMain('PersonGrp_B', 'Y'); };
     if (GRP.includes('C')) { $("#PersonGrpImg_C").attr('src', '/images/Btn_Yes.jpg'); SetValueSimplMain('PersonGrp_C', 'Y'); };

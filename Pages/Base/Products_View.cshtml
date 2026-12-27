@@ -73,8 +73,8 @@
                   data-ajax-Btn="DeleteCategoryBtn"
                   data-ajax-begin="SpinnerShowForm('چند لحظه صبر کنید');"
                   data-ajax-url="?handler=DeleteCategory"
-                  data-ajax-complete="CompleteResult"
-                  data-ajax-success="AreaHide('Cat_'+EleValue('DeleteCategoryBtn'))">
+                  data-ajax-success="CompleteResult"
+                  data-ajax-complete="AreaHide('Cat_'+EleValue('DeleteCategoryBtn'))">
                 <input type="submit" hidden id="DeleteCategoryBtn" name="ID" />
             </form>
 
@@ -90,7 +90,8 @@
                       data-ajax-Btn="UpdateCategoryBtn"
                       data-ajax-begin="SpinnerShowForm('چند لحظه صبر کنید');"
                       data-ajax-url="?handler=UpdateCategory"
-                      data-ajax-complete="JsonClose_A">
+                      data-ajax-success="JsonClose_A"
+                      data-ajax-ReportBtn="ListCategoriesBtn">
                     <input type="hidden" name="ID" value="@ViewData["ID"]" />
                     @if (@ViewData["ID"].ToString() == "0")
                     {
@@ -267,8 +268,8 @@
                   data-ajax-Btn="DeleteProductBtn"
                   data-ajax-begin="SpinnerShowForm('چند لحظه صبر کنید');"
                   data-ajax-url="?handler=DeleteProduct"
-                  data-ajax-complete="CompleteResult"
-                  data-ajax-success="AreaHide('Pro_'+EleValue('DeleteProductBtn'))">
+                  data-ajax-complete="AreaHide('Pro_'+EleValue('DeleteProductBtn'))"
+                  data-ajax-success="CompleteResult">
                 <input type="submit" hidden id="DeleteProductBtn" name="ID" />
             </form>
 
@@ -280,11 +281,12 @@
     case "FormSabtProduct":
         <section class="secondAreaSection">
             <form asp-antiforgery="true" method="post" data-ajax-method="post" data-ajax="true"
-                    data-ajax-confirm="ذخیره اطلاعات کالا انجام گردد؟"
-                    data-ajax-Btn="UpdateProductBtn"
-                    data-ajax-begin="SpinnerShowForm('چند لحظه صبر کنید');"
-                    data-ajax-url="?handler=UpdateProduct"
-                    data-ajax-complete="JsonClose_A">
+                  data-ajax-confirm="ذخیره اطلاعات کالا انجام گردد؟"
+                  data-ajax-Btn="UpdateProductBtn"
+                  data-ajax-begin="SpinnerShowForm('چند لحظه صبر کنید');"
+                  data-ajax-url="?handler=UpdateProduct"
+                  data-ajax-ReportBtn="ListProductsBtn"
+                  data-ajax-success="JsonClose_A">
                 <input type="hidden" name="ID" value="@ViewData["ID"]" />
                 @if (@ViewData["ID"].ToString() == "0")
                 {
@@ -327,6 +329,10 @@
                                     <option value="@item["Si"]">@item["Cu_Category"] --> @item["TpCategoryFull"]</option>
                                 }
                             </select>
+                        </div>
+                        <div class="p-2 w-min-200 flex-fill">
+                            <span class="control-label">حداقل موجودی</span>
+                            <input type="tel" name="MinMojoodi" class="control-input text-center ltr" onkeyup="AddComma(this)" />
                         </div>
                     </div>
 
@@ -387,6 +393,10 @@
                                 }
                             </select>
                         </div>
+                        <div class="p-2 w-min-200 flex-fill">
+                            <span class="control-label">حداقل موجودی</span>
+                            <input type="tel" name="MinMojoodi" class="control-input text-center ltr" onkeyup="AddComma(this)" value="@Model.RowData["MinMojoodi"].ToComma()" />
+                        </div>
                     </div>
 
                     <hr />
@@ -429,7 +439,7 @@
                       data-ajax-confirm="آیا تصویر جدید ثبت گردد؟"
                       data-ajax-Btn="UpLoadPicBtn"
                       data-ajax-url="?handler=UpLoadPic"
-                      data-ajax-complete="CompleteResult">
+                      data-ajax-success="CompleteResult">
 
 
                     <input type="hidden" name="ID" value="@ViewData["ID"]" />
@@ -575,8 +585,8 @@
                       data-ajax-Btn="DeleteBoxBtn"
                       data-ajax-begin="SpinnerShowForm('چند لحظه صبر کنید');"
                       data-ajax-url="?handler=DeleteBox"
-                      data-ajax-complete="CompleteResult"
-                      data-ajax-success="AreaHide('Box_'+EleValue('DeleteBoxBtn'))">
+                      data-ajax-complete="AreaHide('Box_'+EleValue('DeleteBoxBtn'))"
+                      data-ajax-success="CompleteResult">
                     <input type="submit" hidden id="DeleteBoxBtn" name="ID" />
                 </form>
 
@@ -658,7 +668,8 @@
                   data-ajax-Btn="UpdateBomBtn"
                   data-ajax-begin="SpinnerShowForm('چند لحظه صبر کنید');"
                   data-ajax-url="?handler=UpdateBom"
-                  data-ajax-complete="JsonClose_A">
+                  data-ajax-success="JsonClose_A"
+                  data-ajax-ReportBtn="ListBOMBtn">
                 <input type="hidden" name="ID" value="@ViewData["OlguID"]" />
                 @if (@ViewData["OlguID"].ToString() == "0")
                 {
@@ -735,7 +746,7 @@
                 }
             </form>
 
-
+            MsgFormSpinner('B','انتخاب کنید', 'چند لحظه صبر کنید');"
             <div hidden>
                 <form method="get" data-ajax="true" data-ajax-method="get"
                       data-ajax-begin="MsgFormSpinner('B','انتخاب محصول', 'چند لحظه صبر کنید');"
@@ -911,8 +922,8 @@
               data-ajax-Btn="DeleteBOMBtn"
               data-ajax-begin="SpinnerShowForm('چند لحظه صبر کنید');"
               data-ajax-url="?handler=DeleteBOM"
-              data-ajax-complete="CompleteResult"
-              data-ajax-success="AreaHide('BOM_'+EleValue('DeleteBOMBtn'))">
+              data-ajax-complete="AreaHide('BOM_'+EleValue('DeleteBOMBtn'))"
+              data-ajax-success="CompleteResult">
             <input type="submit" hidden id="DeleteBOMBtn" name="ID" />
         </form>
 

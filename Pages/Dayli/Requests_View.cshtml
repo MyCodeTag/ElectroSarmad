@@ -1,0 +1,632 @@
+@model Sarmad.Pages.Dayli.RequestsModel
+@using System.Globalization
+@using System.Data
+@using Services;
+@{
+    var rowNumber = 0;
+}
+@switch (ViewData["Switch"])
+{
+    case "FormRequest":
+        <section class="secondAreaSection request-form">
+            <form hidden method="get" data-ajax="true" data-ajax-method="get"
+                  data-ajax-begin="MsgFormSpinner('B','انتخاب کالا','چند لحظه صبر کنید');"
+                  data-ajax-url="?handler=FormProductSearch"
+                  data-ajax-update="#MsgForm_B_MATN">
+                <input type="hidden" name="ReqId" value="@ViewData["ID"]" />
+                <input type="submit" hidden id="FormProductSearchBtn" />
+            </form>
+            <form asp-antiforgery="true" hidden method="post" data-ajax="true" data-ajax-method="post"
+                  data-ajax-begin="SpinnerShowForm('چند لحظه صبر کنید');"
+                  data-ajax-url="?handler=RemoveRequestItem"
+                  data-ajax-complete="SpinnerHideForm();AreaHide('Item_'+EleValue('RemoveRequestItemBtn'));">
+                <input type="hidden" name="ReqId" value="@ViewData["ID"]" />
+                <input type="submit" hidden id="RemoveRequestItemBtn" name="Si" value="0" />
+            </form>
+            <form method="get" data-ajax="true" data-ajax-method="get"
+                  data-ajax-begin="SpinnerShow('RequestItemsArea','در حال به‌روزرسانی اقلام');"
+                  data-ajax-url="?handler=RequestItems"
+                  data-ajax-update="#RequestItemsArea">
+                <input type="hidden" name="ReqId" value="@ViewData["ID"]" />
+                <input type="submit" hidden id="RequestItemsRefreshBtn" />
+            </form>
+
+            @if (@ViewData["ID"].ToString() == "0")
+            {
+
+                <form asp-antiforgery="true" method="post" data-ajax="true" data-ajax-method="post"
+                      data-ajax-confirm="آیا درخواست کالا ثبت شود؟"
+                      data-ajax-Btn="PreviewRequestBtn"
+                      data-ajax-begin="SpinnerShowForm('چند لحظه صبر کنید');"
+                      data-ajax-url="?handler=PreviewRequest"
+                      data-ajax-ReportBtn="RequestListBtn"
+                      data-ajax-success="JsonClose_A">
+                    <input type="hidden" name="ID" value="@ViewData["ID"]" />
+                    <div class="row">
+                        <div class="col-6 col-md-3"><span class="control-label">شماره درخواست</span><span class="control-text text-center">تخصیص بعداز ثبت</span></div>
+                        <div class="col-6 col-md-3"><span class="control-label">تاریخ درخواست</span><input class="control-input text-center" name="Date" value="@ViewData["Today"]" readonly /></div>
+                        <div class="col-6 col-md-3"><span class="control-label">درخواست‌کننده</span><span class="control-text text-center">@Model.userInfo.Name</span></div>
+                        <div class="col-6 col-md-3"><span class="control-label">وضعیت</span><span class="control-text text-center"><span class="badge bg-warning text-dark">درحال ثبت</span></span></div>
+                    </div>
+                    <div class="row mt-2">
+                        <div class="col-6">
+                            <span class="control-label">انبار مبدأ</span>
+                            <select class="control-input" name="FromInvId">
+                                <option value="0">انتخاب کنید</option>
+                                @foreach (DataRow inv in Model.ListInv.Rows)
+                                {
+                                    <option value="@inv["Si"]">@inv["Anbar"]</option>
+                                }
+                            </select>
+                        </div>
+                        <div class="col-6">
+                            <span class="control-label">انبار مقصد</span>
+                            <select class="control-input" name="ToInvId">
+                                <option value="0">انتخاب کنید</option>
+                                @foreach (DataRow inv in Model.ListInv.Rows)
+                                {
+                                    <option value="@inv["Si"]">@inv["Anbar"]</option>
+                                }
+                            </select>
+                        </div>
+                    </div>
+                    <div class="mt-2"><span class="control-label">توضیحات</span><textarea class="control-input-Area" name="Sharh" rows="2" maxlength="500"></textarea></div>
+
+                    <div id="RequestItemsArea" class="mt-2"></div>
+                    <hr />
+                    <div class="text-end px-3"><button type="submit" id="PreviewRequestBtn" class="BTN btn_Normal btn_Brown w-fix-200"><span>ثبت درخواست کالا</span><i class="icofont-2x icofont-checked"></i></button></div>
+                </form>
+
+                <script>
+                    ClickBtn('RequestItemsRefreshBtn');
+                </script>
+            }
+            else
+            {
+
+                <form asp-antiforgery="true" method="post" data-ajax="true" data-ajax-method="post"
+                      data-ajax-confirm="آیا ویرایش سربرگ درخواست کالا ثبت شود؟"
+                      data-ajax-Btn="PreviewRequestBtn"
+                      data-ajax-begin="SpinnerShowForm('چند لحظه صبر کنید');"
+                      data-ajax-url="?handler=PreviewRequest"
+                      data-ajax-success="JsonClose_A"
+                      data-ajax-ReportBtn="RequestListBtn">
+                    <input type="hidden" name="ID" value="@ViewData["ID"]" />
+                    <div class="row">
+                        <div class="col-6 col-md-3"><span class="control-label">شماره درخواست</span><span class="control-text text-center">@Model.RowData["ReqNo"]</span></div>
+                        <div class="col-6 col-md-3"><span class="control-label">تاریخ درخواست</span><input class="control-input text-center" name="Date" value="@Model.RowData["ReqDate"]" readonly /></div>
+                        <div class="col-6 col-md-3"><span class="control-label">درخواست‌کننده</span><span class="control-text text-center">@Model.userInfo.Name</span></div>
+                        <div class="col-6 col-md-3"><span class="control-label">وضعیت</span><span class="control-text text-center"><span class="badge warning text-dark">@Model.RowData["StatusTp"]</span></span></div>
+                    </div>
+                    <div class="row mt-2">
+                        <div class="col-6">
+                            <span class="control-label">انبار مبدأ</span>
+                            <select class="control-input" name="FromInvId">
+                                <option value="@Model.RowData["FromInvId"]">@Model.RowData["FromAnbar"]</option>
+                                @foreach (DataRow inv in Model.ListInv.Rows)
+                                {
+                                    <option value="@inv["Si"]">@inv["Anbar"]</option>
+                                }
+                            </select>
+                        </div>
+                        <div class="col-6">
+                            <span class="control-label">انبار مقصد</span>
+                            <select class="control-input" name="ToInvId">
+                                <option value="@Model.RowData["ToInvId"]">@Model.RowData["ToAnbar"]</option>
+                                @foreach (DataRow inv in Model.ListInv.Rows)
+                                {
+                                    <option value="@inv["Si"]">@inv["Anbar"]</option>
+                                }
+                            </select>
+                        </div>
+                    </div>
+                    <div class="mt-2"><span class="control-label">توضیحات</span><textarea class="control-input-Area" name="Sharh" rows="2" maxlength="500">@Model.RowData["Sharh"]</textarea></div>
+                    <div class="text-end p-3"><button type="submit" id="PreviewRequestBtn" class="BTN btn_Normal btn_Brown w-fix-300"><span>ویرایش سربرگ درخواست کالا</span><i class="icofont-2x icofont-checked"></i></button></div>
+                    <hr />
+
+                    <div id="RequestItemsArea" class="mt-2">
+                        <div class="d-flex flex-wrap justify-content-between border-top border-secondary">
+                            <div class="Area_Count w-fix-200">
+                                <span>تعداد : </span><span>@Model.ListData.Rows.Count </span>
+                            </div>
+                            <div class="pt-2">
+                                <h5>اقلام درخواست</h5>
+                            </div>
+                            <div class="Area_Print w-fix-200">
+                                <button type="button" class="BTN btn_Top btn_Blue2 w-100" onclick="ClickBtn('FormProductSearchBtn');"><span>افزودن کالا</span><i class="icofont-00x icofont-plus"></i> </button>
+                            </div>
+                        </div>
+                        <div class="header_Table">
+                            <button type="button" class="btn_Icon footer_Right Icon_Red icofont-00x icofont-curved-double-right" title="اسکرول به راست" onclick="ScrollRight('@ViewData["Switch"]_FT');"></button>
+                            <button type="button" class="btn_Icon footer_Left Icon_Red icofont-00x icofont-curved-double-left" title="اسکرول به چپ" onclick="ScrollLeft('@ViewData["Switch"]_FT');"></button>
+                            <div id="@ViewData["Switch"]_FT" class="overflow-hidden" onscroll="ScrollSlave(this, '@ViewData["Switch"]_MS');">
+                                <table class="table grid-table">
+                                    <thead>
+                                        <tr>
+                                            <th>#</th>
+                                            <th><span class="w-fix-100">کد کالا</span></th>
+                                            <th><span class="w-fix-300">شرح کالا</span></th>
+                                            <th><span class="w-fix-125">واحد</span></th>
+                                            <th><span class="w-fix-100">مقدار درخواست</span></th>
+                                            <th><span class="w-fix-300">توضیحات</span></th>
+                                            <th><span class="w-fix-100">عملیات</span></th>
+                                        </tr>
+                                    </thead>
+                                </table>
+                            </div>
+                        </div>
+                        <div class="overflow-auto" id="@ViewData["Switch"]_MS" onscroll="ScrollSlave(this, '@ViewData["Switch"]_FT');">
+                            <table class="table grid-table">
+                                <thead class="header_Tablehiden">
+                                    <tr>
+                                        <th>#</th>
+                                        <th><span class="w-fix-100">کد کالا</span></th>
+                                        <th><span class="w-fix-300">شرح کالا</span></th>
+                                        <th><span class="w-fix-125">واحد</span></th>
+                                        <th><span class="w-fix-100">مقدار درخواست</span></th>
+                                        <th><span class="w-fix-300">توضیحات</span></th>
+                                        <th><span class="w-fix-100">عملیات</span></th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @if (Model.ListData.Rows.Count == 0)
+                                    {
+                                        <tr><td colspan="7" class="text-center text-warning">هنوز کالایی به درخواست اضافه نشده است.</td></tr>
+                                    }
+                                    else
+                                    {
+                                        foreach (DataRow item in Model.ListData.Rows)
+                                        {
+                                            rowNumber++;
+                                            <tr id="Item_@item["Si"]">
+                                                <td class="text-danger">@rowNumber</td>
+                                                <td><span class="w-fix-100">@item["Cu_Product"]</span></td>
+                                                <td><span class="w-fix-300">@item["Tp_Product"]</span></td>
+                                                <td><span class="w-fix-125">@item["Vahed"]</span></td>
+                                                <td><span class="w-fix-100 ltr">@item["ReqQty"].ToComma()</span></td>
+                                                <td><span class="w-fix-300">@item["Sharh"]</span></td>
+                                                <td><button type="button" class="btn_Icon Icon_Red icofont-00x icofont-bin" title="حذف ردیف" onclick="ClickBtnSimpl('RemoveRequestItemBtn','@item["Si"]');"></button></td>
+                                            </tr>
+                                        }
+                                    }
+
+                                </tbody>
+                            </table>
+                        </div>
+
+                    </div>
+                </form>
+
+            }
+        </section>
+        break;
+
+    case "WaitingList":
+        <div class="d-flex flex-wrap justify-content-between border-top border-secondary"><div class="Area_Count w-fix-200"><span>تعداد : </span><span>@Model.ListData.Rows.Count</span></div></div>
+        <div class="header_Table">
+            <button type="button" class="btn_Icon footer_Right Icon_Red icofont-00x icofont-curved-double-right" title="اسکرول به راست" onclick="ScrollRight('WaitingList_FT');"></button>
+            <button type="button" class="btn_Icon footer_Left Icon_Red icofont-00x icofont-curved-double-left" title="اسکرول به چپ" onclick="ScrollLeft('WaitingList_FT');"></button>
+            <div id="WaitingList_FT" class="overflow-hidden" onscroll="ScrollSlave(this, 'WaitingList_MS');">
+                <table class="table grid-table">
+                    <thead>
+                        <tr>
+                            <th><span class="w-fix-50">#</span></th>
+                            <th><span class="w-fix-100">شماره درخواست</span></th>
+                            <th><span class="w-fix-100">تاریخ</span></th>
+                            <th><span class="w-fix-100">عملیات</span></th>
+                            <th><span class="w-fix-180">درخواست‌کننده</span></th>
+                            <th><span class="w-fix-150">انبار مبدأ</span></th>
+                            <th><span class="w-fix-150">انبار مقصد</span></th>
+                            <th><span class="w-fix-300">شرح</span></th>
+                        </tr>
+                    </thead>
+                </table>
+            </div>
+        </div>
+        <div class="overflow-auto" id="WaitingList_MS" onscroll="ScrollSlave(this, 'WaitingList_FT');">
+            <table class="table grid-table">
+                <thead class="header_Tablehiden">
+                    <tr>
+                        <th><span class="w-fix-50">#</span></th>
+                        <th><span class="w-fix-100">شماره درخواست</span></th>
+                        <th><span class="w-fix-100">تاریخ</span></th>
+                        <th><span class="w-fix-100">عملیات</span></th>
+                        <th><span class="w-fix-180">درخواست‌کننده</span></th>
+                        <th><span class="w-fix-150">انبار مبدأ</span></th>
+                        <th><span class="w-fix-150">انبار مقصد</span></th>
+                        <th><span class="w-fix-300">شرح</span></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model.ListData.Rows.Count == 0)
+                    {
+                        <tr><td colspan="8" class="text-center text-warning">درخواست در انتظار تحویلی پیدا نشد.</td></tr>
+                    }
+                    else
+                    {
+                        rowNumber = 0;
+                        foreach (DataRow item in Model.ListData.Rows)
+                        {
+                            rowNumber++;
+                            <tr id="WaitingReqRow_@item["Si"]">
+                                <td><span class="w-fixC-50">#</span></td>
+                                <td><span class="w-fixC-100">@item["ReqNo"]</span></td>
+                                <td><span class="w-fixC-100">@item["ReqDate"]</span></td>
+                                <td><span class="w-fixC-100"><button type="button" class="btn_Icon Icon_Blue2 icofont-00x icofont-list" title="نمایش کامل درخواست" onclick="showRequestDetails('@item["Si"]');"></button></span></td>
+                                <td><span class="w-fixC-180">@item["FullName"]</span></td>
+                                <td><span class="w-fixC-150">@item["FromAnbar"]</span></td>
+                                <td><span class="w-fixC-150">@item["ToAnbar"]</span></td>
+                                <td><span class="w-fixC-300">@item["Sharh"]</span></td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+        break;
+
+    case "GeneralRequestList":
+        <div class="d-flex flex-wrap justify-content-between border-top border-secondary">
+            <div class="Area_Count w-fix-200"><span>تعداد : </span><span>@Model.ListData.Rows.Count</span></div>
+        </div>
+        <div class="header_Table">
+            <button type="button" class="btn_Icon footer_Right Icon_Red icofont-00x icofont-curved-double-right" title="اسکرول به راست" onclick="ScrollRight('GeneralRequestList_FT');"></button>
+            <button type="button" class="btn_Icon footer_Left Icon_Red icofont-00x icofont-curved-double-left" title="اسکرول به چپ" onclick="ScrollLeft('GeneralRequestList_FT');"></button>
+            <div id="GeneralRequestList_FT" class="overflow-hidden" onscroll="ScrollSlave(this, 'GeneralRequestList_MS');">
+                <table class="table grid-table">
+                    <thead>
+                        <tr>
+                            <th><span class="w-fix-50">#</span></th>
+                            <th><span class="w-fix-100">شماره درخواست</span></th>
+                            <th><span class="w-fix-100">تاریخ</span></th>
+                            <th><span class="w-fix-50">مشاهده</span></th>
+                            <th><span class="w-fix-180">درخواست‌کننده</span></th>
+                            <th><span class="w-fix-180">انباردار تحویل‌دهنده</span></th>
+                            <th><span class="w-fix-150">انبار مبدأ</span></th>
+                            <th><span class="w-fix-150">انبار مقصد</span></th>
+                            <th><span class="w-fix-300">شرح</span></th>
+                            <th><span class="w-fix-100">وضعیت</span></th>
+                        </tr>
+                    </thead>
+                </table>
+            </div>
+        </div>
+        <div class="overflow-auto" id="GeneralRequestList_MS" onscroll="ScrollSlave(this, 'GeneralRequestList_FT');">
+            <table class="table grid-table">
+                <thead class="header_Tablehiden">
+                    <tr>
+                        <th><span class="w-fix-50">#</span></th>
+                        <th><span class="w-fix-100">شماره درخواست</span></th>
+                        <th><span class="w-fix-100">تاریخ</span></th>
+                        <th><span class="w-fix-50">مشاهده</span></th>
+                        <th><span class="w-fix-180">درخواست‌کننده</span></th>
+                        <th><span class="w-fix-180">انباردار تحویل‌دهنده</span></th>
+                        <th><span class="w-fix-150">انبار مبدأ</span></th>
+                        <th><span class="w-fix-150">انبار مقصد</span></th>
+                        <th><span class="w-fix-300">شرح</span></th>
+                        <th><span class="w-fix-100">وضعیت</span></th>
+                    </tr>
+                </thead>
+            <tbody>
+            @if (Model.ListData.Rows.Count == 0)
+            {
+                <tr><td colspan="10" class="text-center text-warning">رکوردی با شرایط انتخاب‌شده پیدا نشد.</td></tr>
+            }
+            else
+            {
+                rowNumber = 0;
+                foreach (DataRow item in Model.ListData.Rows)
+                {
+                    rowNumber++;
+                    <tr id="GeneralReqRow_@item["Si"]">
+                        <td class="text-danger">@rowNumber</td>
+                        <td>@item["ReqNo"]</td>
+                        <td>@item["ReqDate"]</td>
+                        <td><button type="button" class="btn_Icon Icon_Blue2 icofont-00x icofont-focus" title="نمایش کامل درخواست" onclick="showRequestDetails('@item["Si"]');"></button></td>
+                        <td>@item["PersonFromAnbar"]</td>
+                        <td>@item["PersonToAnbar"]</td>
+                        <td>@item["FromAnbar"]</td>
+                        <td>@item["ToAnbar"]</td>
+                        <td>@item["Sharh"]</td>
+                        <td>@if (item["Status"].ToString() == "0") 
+                            { <span class="badge bg-danger">ابطال شده</span> }
+                            else if (item["Status"].ToString() == "1") 
+                                { <span class="badge bg-warning text-dark">باز یا جدید</span> }
+                                else { <span class="badge bg-success">تأیید شده</span> }
+                        </td>
+                    </tr>
+                }
+            }
+        </tbody></table></div>
+        break;
+
+    case "RequestList":
+        <div class="d-flex flex-wrap justify-content-between border-top border-secondary">
+            <div class="Area_Count w-fix-200">
+                <span>تعداد : </span><span>@Model.ListData.Rows.Count </span>
+            </div>
+        </div>
+        <div class="header_Table">
+            <button type="button" class="btn_Icon footer_Right Icon_Red icofont-00x icofont-curved-double-right" title="اسکرول به راست" onclick="ScrollRight('@ViewData["Switch"]_FT');"></button>
+            <button type="button" class="btn_Icon footer_Left Icon_Red icofont-00x icofont-curved-double-left" title="اسکرول به چپ" onclick="ScrollLeft('@ViewData["Switch"]_FT');"></button>
+            <div id="@ViewData["Switch"]_FT" class="overflow-hidden" onscroll="ScrollSlave(this, '@ViewData["Switch"]_MS');">
+                <table class="table grid-table">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th><span class="w-fix-100">شماره درخواست</span></th>
+                            <th><span class="w-fix-100">تاریخ</span></th>
+                            <th><span class="w-fix-100">عملیات</span></th>
+                            <th><span class="w-fix-150">از انبار</span></th>
+                            <th><span class="w-fix-150">به انبار</span></th>
+                            <th><span class="w-fix-100">وضعیت</span></th>
+                            <th><span class="w-fix-300">توضیحات</span></th>
+                        </tr>
+                    </thead>
+                </table>
+            </div>
+        </div>
+        <div class="overflow-auto" id="@ViewData["Switch"]_MS" onscroll="ScrollSlave(this, '@ViewData["Switch"]_FT');">
+            <table class="table grid-table">
+                <thead class="header_Tablehiden">
+                    <tr>
+                        <th>#</th>
+                        <th><span class="w-fix-100">شماره درخواست</span></th>
+                        <th><span class="w-fix-100">تاریخ</span></th>
+                        <th><span class="w-fix-100">عملیات</span></th>
+                        <th><span class="w-fix-150">از انبار</span></th>
+                        <th><span class="w-fix-150">به انبار</span></th>
+                        <th><span class="w-fix-100">وضعیت</span></th>
+                        <th><span class="w-fix-300">توضیحات</span></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (DataRow item in Model.ListData.Rows)
+                    {
+                        rowNumber++;
+                        <tr id="ReqRow_@item["Si"]">
+                            <td><span class="text-danger">@rowNumber</span></td>
+                            <td><span class="w-fixC-100">@item["ReqNo"]</span></td>
+                            <td>
+                                <button type="button" class="btn_Icon Icon_Mor icofont-00x icofont-edit" title="ویرایش ردیف" onclick="ClickBtnSimpl('FormRequestBtn','@item["Si"]');"></button>
+                                <button type="button" class="btn_Icon Icon_Red icofont-00x icofont-bin" title="حذف ردیف" onclick="ClickBtnSimpl('RemoveRequestBtn','@item["Si"]');"></button>
+                            </td>
+                            <td><span class="w-fixC-100">@item["ReqDate"]</span></td>
+                            <td><span class="w-fixC-150">@item["FromAnbar"]</span></td>
+                            <td><span class="w-fixC-150">@item["ToAnbar"]</span></td>
+                            <td><span class="w-fixC-100">@item["StatusTp"]</span></td>
+                            <td><span class="w-fixC-300">@item["Sharh"]</span></td>
+                        </tr>
+                    }
+
+                </tbody>
+            </table>
+        </div>
+ 
+        <form asp-antiforgery="true" hidden method="post" data-ajax="true" data-ajax-method="post"
+              data-ajax-begin="SpinnerShowForm('در حال حذف درخواست کالا');"
+              data-ajax-url="?handler=RemoveRequest"
+              data-ajax-complete="CompleteResultJson"
+              data-ajax-success="AreaHide('ReqRow_' + EleValue('RemoveRequestBtn'));">
+            <button type="submit" id="RemoveRequestBtn" name="ReqId" value="0"></button>
+        </form>
+        break;
+
+
+    case "RequestItems":
+        <div class="d-flex flex-wrap justify-content-between border-top border-secondary">
+            <div class="Area_Count w-fix-200">
+                <span>تعداد : </span><span>@Model.ListData.Rows.Count </span>
+            </div>
+            <div class="pt-2">
+                <h5>اقلام درخواست</h5>
+            </div>
+            <div class="Area_Print w-fix-200">
+                <button type="button" class="BTN btn_Top btn_Blue2 w-100" onclick="ClickBtn('FormProductSearchBtn');"><span>افزودن کالا</span><i class="icofont-00x icofont-plus"></i> </button>
+            </div>
+        </div>
+        <div class="header_Table">
+            <button type="button" class="btn_Icon footer_Right Icon_Red icofont-00x icofont-curved-double-right" title="اسکرول به راست" onclick="ScrollRight('@ViewData["Switch"]_FT');"></button>
+            <button type="button" class="btn_Icon footer_Left Icon_Red icofont-00x icofont-curved-double-left" title="اسکرول به چپ" onclick="ScrollLeft('@ViewData["Switch"]_FT');"></button>
+            <div id="@ViewData["Switch"]_FT" class="overflow-hidden" onscroll="ScrollSlave(this, '@ViewData["Switch"]_MS');">
+                <table class="table grid-table">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th><span class="w-fix-100">کد کالا</span></th>
+                            <th><span class="w-fix-100">شرح کالا</span></th>
+                            <th><span class="w-fix-150">واحد</span></th>
+                            <th><span class="w-fix-150">مقدار درخواست</span></th>
+                            <th><span class="w-fix-300">توضیحات</span></th>
+                            <th><span class="w-fix-100">عملیات</span></th>
+                        </tr>
+                    </thead>
+                </table>
+            </div>
+        </div>
+        <div class="overflow-auto" id="@ViewData["Switch"]_MS" onscroll="ScrollSlave(this, '@ViewData["Switch"]_FT');">
+            <table class="table grid-table">
+                <thead class="header_Tablehiden">
+                    <tr>
+                        <th>#</th>
+                        <th><span class="w-fix-100">کد کالا</span></th>
+                        <th><span class="w-fix-100">شرح کالا</span></th>
+                        <th><span class="w-fix-150">واحد</span></th>
+                        <th><span class="w-fix-150">مقدار درخواست</span></th>
+                        <th><span class="w-fix-300">توضیحات</span></th>
+                        <th><span class="w-fix-100">عملیات</span></th>
+                    </tr>
+                </thead>
+                 <tbody>
+                @if (Model.ListData.Rows.Count == 0)
+                {
+                    <tr><td colspan="7" class="text-center text-warning">هنوز کالایی به درخواست اضافه نشده است.</td></tr>
+                }
+                else
+                {
+                    foreach (DataRow item in Model.ListData.Rows)
+                    {
+                        rowNumber++;
+                        <tr id="Item_@item["Si"]">
+                            <td class="text-danger">@rowNumber</td>
+                            <td>@item["Cu_Product"]</td>
+                            <td>@item["Tp_Product"]</td>
+                            <td>@item["Vahed"]</td>
+                               @if (@ViewData["ReqId"].ToString() != "0")
+                                {
+                                    <td class="ltr">@item["ReqQty"].ToComma()</td>
+                                    <td>@item["Sharh"]</td>
+                                }
+                                else
+                                {
+                                    <td class="ltr">@item["Nq"].ToComma()</td>
+                                    <td>@item["Note"]</td>
+
+                                }
+                            <td><button type="button" class="btn_Icon Icon_Red icofont-00x icofont-bin" title="حذف ردیف" onclick="ClickBtnSimpl('RemoveRequestItemBtn','@item["Si"]');"></button></td>
+                        </tr>
+                    }
+                }
+            
+                </tbody>
+            </table>
+        </div>
+        break;
+
+    case "FormProductSearch":
+        <section class="secondAreaSection w-min-mediaForm">
+            <form method="get" data-ajax="true" data-ajax-method="get" 
+                data-ajax-begin="SpinnerShow('RequestSearchResults','در حال جستجوی کالا');" 
+                data-ajax-url="?handler=ProductSearch" 
+                data-ajax-update="#RequestSearchResults">
+                <div class="d-flex gap-2">
+                    <input class="control-input text-center" name="Filter" value="" placeholder="کد یا نام کالا" />
+                    <button type="submit" class="BTN btn_Pill btn_Blue2 w-fix-150"><i class="icofont-2x icofont-search-2"></i> جستجو</button></div>
+            </form>
+            <div id="RequestSearchResults" class="mt-3"></div>
+
+
+            <form asp-antiforgery="true" hidden method="post" data-ajax="true" data-ajax-method="post"
+                  data-ajax-begin="SpinnerShowForm('در حال افزودن کالا');"
+                  data-ajax-url="?handler=AddRequestItem"
+                  data-ajax-complete="CompleteResultJson"
+                  data-ajax-success="ClickBtn('RequestItemsRefreshBtn'); SetBackColor('PRD_'+EleValue('AddRequestItemBtn')) ">
+
+                <input type="hidden" name="ReqId" value="@ViewData["ReqId"]" />
+                <input type="hidden" id="AddRequestItemNQ" name="Quantity" value="" />
+                <input type="hidden" id="AddRequestItemTP" name="Sharh" value="" />
+                <button type="submit" id="AddRequestItemBtn" name="KalaId" value="0"></button>
+            </form>
+        </section>
+        break;
+
+    case "ProductSearch":
+        <div class="d-flex flex-wrap justify-content-between border-top border-secondary"><div class="Area_Count w-fix-200"><span>تعداد : </span><span>@Model.SearchProducts.Rows.Count</span></div></div>
+        <div class="header_Table"><button type="button" class="btn_Icon footer_Right Icon_Red icofont-00x icofont-curved-double-right" title="اسکرول به راست" onclick="ScrollRight('RequestProducts_FT');"></button><button type="button" class="btn_Icon footer_Left Icon_Red icofont-00x icofont-curved-double-left" title="اسکرول به چپ" onclick="ScrollLeft('RequestProducts_FT');"></button><div id="RequestProducts_FT" class="overflow-hidden" onscroll="ScrollSlave(this, 'RequestProducts_MS');"><table class="table grid-table"><thead><tr><th><span class="w-fix-200">کالا</span></th><th><span class="w-fix-100">واحد</span></th><th><span class="w-fix-125">مقدار درخواست</span></th><th><span class="w-fix-100">افزودن</span></th></tr></thead></table></div></div>
+        <div class="overflow-auto" id="RequestProducts_MS" onscroll="ScrollSlave(this, 'RequestProducts_FT');">
+            <table class="table grid-table">
+                <thead class="header_Tablehiden">
+                    <tr>
+                        <th><span class="w-fix-200">کالا</span></th>
+                        <th><span class="w-fix-100">واحد</span></th>
+                        <th><span class="w-fix-125">مقدار درخواست</span></th>
+                        <th><span class="w-fix-100">افزودن</span></th>
+                        <th><span class="w-fix-200">شرح</span></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (DataRow product in Model.SearchProducts.Rows)
+                    {
+                        <tr id="PRD_@product["Si"]">
+                            <td><span class="w-fixC-200">@product["Tp_Product"]<span class="text_line23">@product["Cu_Product"]</span></span></td>
+                            <td><span class="w-fixC-100">@product["Vahed"]</span></td>
+                            <td><input class="control-input ltr text-center w-fixC-100" id="Quantity_@product["Si"]" type="number" min="1" value="1" required /></td>
+                            <td><span class="w-fixC-50"><button class="btn_Icon Icon_Green icofont-2x icofont-verification-check" onclick="ClickBtnSimplValue('AddRequestItemBtn','@product["Si"]','AddRequestItemNQ','Quantity_@product["Si"]','AddRequestItemTP','Tp_@product["Si"]');"></button></span></td>
+                            <td><input class="control-input w-fixC-200" id="Tp_@product["Si"]" type="text" value="" /></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        break;
+
+    case "RequestDetails":
+        <section class="secondAreaSection">
+            <div class="row">
+                <div class="col-6 col-md-3"><span class="control-label">شماره درخواست</span><span class="control-text">@Model.RowData["ReqNo"]</span></div>
+                <div class="col-6 col-md-3"><span class="control-label">تاریخ</span><span class="control-text">@Model.RowData["ReqDate"]</span></div>
+                <div class="col-6 col-md-3"><span class="control-label">درخواست‌کننده</span><span class="control-text">@Model.RowData["FullName"]</span></div>
+                <div class="col-6 col-md-3"><span class="control-label">وضعیت</span><span class="badge bg-warning text-dark">در انتظار تحویل</span></div>
+            </div>
+            <div class="row mt-2"><div class="col-6"><span class="control-label">انبار مبدأ</span><span class="control-text">@Model.RowData["FromAnbar"]</span></div><div class="col-6"><span class="control-label">انبار مقصد</span><span class="control-text">@Model.RowData["ToAnbar"]</span></div></div>
+            <div class="mt-2"><span class="control-label">توضیحات</span><span class="control-text">@Model.RowData["Sharh"]</span></div>
+            <div id="ActionArea" class="text-end p-2">
+                <form asp-antiforgery="true" method="post" data-ajax="true" data-ajax-method="post"
+                      data-ajax-confirm="وضعیت درخواست تغییر کند؟"
+                      data-ajax-Btn="RestStatusReqBtn"
+                      data-ajax-begin="SpinnerShowForm('در حال تغییر وضعیت درخواست');"
+                      data-ajax-url="?handler=RestStatus"
+                      data-ajax-complete="GoodsRequestStatusComplete">
+                    <input type="hidden" id="RestStatusSi" name="Si" value="@ViewData["ID"]" />
+                    @if (Model.RowData["Status"].ToString() != "1")
+                    {
+                        <button type="button" class="BTN btn_Pill btn_Blue2 w-min-200 mx-1" onclick="ClickBtnSimpl('RestStatusReqBtn','1');"><span>باز کردن درخواست</span><i class="icofont-00x icofont-rotate-180"></i></button>
+                    }
+                    <button type="submit" hidden id="RestStatusReqBtn" name="Status" value="1"></button>
+                </form>
+            </div>
+            <div class="d-flex flex-wrap justify-content-between border-top border-secondary">
+                <div class="Area_Count w-fix-200">
+                    <span>تعداد : </span><span>@Model.ListData.Rows.Count </span>
+                </div>
+            </div>
+            <div class="header_Table">
+                <button type="button" class="btn_Icon footer_Right Icon_Red icofont-00x icofont-curved-double-right" title="اسکرول به راست" onclick="ScrollRight('@ViewData["Switch"]_FT');"></button>
+                <button type="button" class="btn_Icon footer_Left Icon_Red icofont-00x icofont-curved-double-left" title="اسکرول به چپ" onclick="ScrollLeft('@ViewData["Switch"]_FT');"></button>
+                <div id="@ViewData["Switch"]_FT" class="overflow-hidden" onscroll="ScrollSlave(this, '@ViewData["Switch"]_MS');">
+                    <table class="table grid-table">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th><span class="w-fix-300">کالا</span></th>
+                                <th><span class="w-fix-150">واحد</span></th>
+                                <th><span class="w-fix-150">مقدار درخواست</span></th>
+                                <th><span class="w-fix-300">توضیحات</span></th>
+                            </tr>
+                        </thead>
+                    </table>
+                </div>
+            </div>
+            <div class="overflow-auto" id="@ViewData["Switch"]_MS" onscroll="ScrollSlave(this, '@ViewData["Switch"]_FT');">
+                <table class="table grid-table">
+                    <thead class="header_Tablehiden">
+                        <tr>
+                            <th>#</th>
+                            <th><span class="w-fix-300">کالا</span></th>
+                            <th><span class="w-fix-150">واحد</span></th>
+                            <th><span class="w-fix-150">مقدار درخواست</span></th>
+                            <th><span class="w-fix-300">توضیحات</span></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @{ rowNumber = 0; }
+
+                        @foreach (DataRow item in Model.ListData.Rows)
+                        {
+                            rowNumber++;
+                            <tr id="ReqRow_@item["Si"]">
+                                <td><span class="text-danger">@rowNumber</span></td>
+                                <td><span class="w-fixC-300 text-start">@item["Tp_Product"]<span class="text_line23">@item["Cu_Product"]</span></span></td>
+                                <td><span class="w-fixC-150">@item["Vahed"]</span></td>
+                                <td><span class="w-fixC-150">@item["ReqQty"].ToComma()</span></td>
+                                <td><span class="w-fixC-300">@item["Sharh"]</span></td>
+                            </tr>
+                        }
+
+                    </tbody>
+                </table>
+            </div>
+        </section>
+        break;
+}

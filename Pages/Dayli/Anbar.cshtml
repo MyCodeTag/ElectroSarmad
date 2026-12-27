@@ -1,0 +1,1086 @@
+@page
+@model Sarmad.Pages.Dayli.AnbarModel
+@using System.Data;
+@using System.Web
+@{
+    DataRow pagesitem;
+}
+
+<div>
+    <footer-page class="nav nav-tabs border-top border-light">
+        <div class="w-inline">
+            <div id="menu-page-btn">
+                <menu-page class="w-min-50" data-bs-toggle="tooltip" data-bs-title="منو" onclick="MenuToggel();"><span class="menu-firuze icofont-00x icofont-listine-dots icofont-rotate-180"></span></menu-page><point></point>
+                <menu-page data-bs-toggle="tab" data-bs-target="#tab_A" hidden>داشبورد</menu-page><point></point>
+                <menu-page data-bs-toggle="tab" data-bs-target="#tab_B">وارده</menu-page><point></point>
+                <menu-page data-bs-toggle="tab" data-bs-target="#tab_C">صادره</menu-page><point></point>
+                <menu-page data-bs-toggle="tab" data-bs-target="#tab_D">انتقالی</menu-page><point></point>
+                <menu-page data-bs-toggle="tab" data-bs-target="#tab_E">برگشت کالا</menu-page><point></point>
+                <menu-page data-bs-toggle="tab" data-bs-target="#tab_F">گردش کالا</menu-page><point></point>
+                <menu-page data-bs-toggle="tab" data-bs-target="#tab_G">موجودی انبار</menu-page><point></point>
+                <menu-page data-bs-toggle="tab" data-bs-target="#tab_H">تعدیل موجودی</menu-page><point></point>
+                <menu-page data-bs-toggle="tab" data-bs-target="#tab_I">انبارگردانی</menu-page><point></point>
+                <menu-page data-bs-toggle="tab" data-bs-target="#tab_J">کاردکس کالا</menu-page><point></point>
+                <menu-page data-bs-toggle="tab" data-bs-target="#tab_K">موجودی نزد پیمانکاران</menu-page><point></point>
+                <menu-page class="w-min-50" onclick="ToggleFullscreen();" data-bs-toggle="tooltip" data-bs-title="تمام صفحه"><span class="menu-firuze icofont-00x icofont-expand"></span></menu-page>
+                <menu-page onclick="GoToTop();" class="w-min-50" data-bs-toggle="tooltip" data-bs-title="برگشت به بالا"><span class="menu-firuze icofont-00x icofont-stylish-up"></span></menu-page>
+                <button type="button" class="pos-Right btn_Icon Icon_Red icofont-2x icofont-curved-double-right d-md-none" onclick="ScrollRight('menu-page-btn');"></button>
+                <button type="button" class="pos-Left btn_Icon Icon_Red icofont-2x icofont-curved-double-left d-md-none" onclick="ScrollLeft('menu-page-btn');"></button>
+            </div>
+        </div>
+    </footer-page>
+
+    <div class="tab-content">
+        <div class="tab-pane fade" id="tab_A">
+            @{
+                pagesitem = Model.formData.Pages.Select("RJ = 1").First();
+            }
+            <div class="OnvanSafhe">
+                <h6 class="shadow">@pagesitem["OnvanPage"]</h6>
+            </div>
+
+            @if (!string.IsNullOrEmpty(pagesitem["HeaderPage"].ToString()))
+            {
+                <div class="alert alert-secondary">
+                    @Html.Raw(HttpUtility.HtmlDecode(pagesitem["HeaderPage"].ToString()))
+                </div>
+            }
+            <div class="row g-3 mt-1">
+                @foreach (var title in new[] { "کالاهای دارای موجودی", "کالاهای زیر حداقل موجودی", "اسناد وارده امروز", "اسناد صادره امروز", "موجودی نزد پیمانکاران" })
+                {
+                    <div class="col-12 col-sm-6 col-xl"><div class="border rounded p-3 h-100 text-center shadow-sm"><span class="control-labelDark">@title</span><div class="mt-2 text-muted">اطلاعاتی برای نمایش وجود ندارد</div></div></div>
+                }
+            </div>
+            <div class="row g-3 mt-2">
+                <div class="col-12 col-lg-5"><div class="border rounded p-3 h-100"><h6 class="border-bottom pb-2">وضعیت موجودی انبارها</h6><div class="text-center text-muted py-5">اطلاعاتی برای نمایش وجود ندارد</div></div></div>
+                <div class="col-12 col-lg-7"><div class="border rounded p-3 h-100"><h6 class="border-bottom pb-2">نمودار گردش انبار</h6><div class="text-center text-muted py-5">اطلاعاتی برای نمایش وجود ندارد</div></div></div>
+            </div>
+            <div class="row g-3 mt-2">
+                <div class="col-12 col-lg-5"><div class="border rounded p-3 h-100"><h6 class="border-bottom pb-2">موارد نیازمند رسیدگی</h6><div class="text-center text-muted py-5">موردی برای نمایش وجود ندارد</div></div></div>
+                <div class="col-12 col-lg-7"><div class="border rounded p-3 h-100"><h6 class="border-bottom pb-2">آخرین اسناد انبار</h6><div class="text-center text-muted py-5">رکوردی برای نمایش وجود ندارد</div></div></div>
+            </div>
+        </div>
+
+        <div class="tab-pane fade" id="tab_B">
+            @{
+                pagesitem = Model.formData.Pages.Select("RJ = 2").First();
+            }
+            <div class="OnvanSafhe">
+                <h6 class="shadow">@pagesitem["OnvanPage"]</h6>
+            </div>
+
+            @if (!string.IsNullOrEmpty(pagesitem["HeaderPage"].ToString()))
+            {
+                <div class="alert alert-secondary">
+                    @Html.Raw(HttpUtility.HtmlDecode(pagesitem["HeaderPage"].ToString()))
+                </div>
+            }
+            <div class="w-max-1000 mx-auto">
+                <form method="get" data-ajax="true" data-ajax-method="get"
+                      data-ajax-begin="MsgFormSpinner('A','سند وارده','چند لحظه صبر کنید');"
+                      data-ajax-url="?handler=FormIncoming"
+                      data-ajax-update="#MsgForm_A_MATN">
+                    <input type="submit" hidden id="FormIncomingBtn" name="IDSanad" value="0" />
+                    <div class="px-2 text-end"><button type="button" class="BTN btn_Pill btn_Blue2 w-min-200" onclick="ClickBtnSimpl('FormIncomingBtn','0');"><span>افزودن سند وارده جدید</span><i class="icofont-00x icofont-plus"></i></button></div>
+                </form>
+
+
+
+                <div class="filterArea mt-3">
+                    <div id="AreaBtn_B">
+                        <button type="button" class="BTN btn_Pill btn_Firuze m-2 w-min-75" onclick="Btn_Select(this, 'AreaBtn_B'); FastReportAjax('TD', 'IncomingReportBtn', '_B', 'LimitDate_B');">امروز</button>
+                        <button type="button" class="BTN btn_Pill btn_Firuze m-2 w-min-75" onclick="Btn_Select(this, 'AreaBtn_B'); FastReportAjax('1W', 'IncomingReportBtn', '_B', 'LimitDate_B');">هفته</button>
+                        <button type="button" class="BTN btn_Pill btn_Firuze m-2 w-min-75" onclick="Btn_Select(this, 'AreaBtn_B'); FastReportAjax('2W', 'IncomingReportBtn', '_B', 'LimitDate_B');">دوهفته</button>
+                        <button type="button" class="BTN btn_Pill btn_Firuze m-2 w-min-75" onclick="Btn_Select(this, 'AreaBtn_B'); FastReportAjax('1M', 'IncomingReportBtn', '_B', 'LimitDate_B');">یک ماه</button>
+                        <button type="button" class="BTN btn_Pill btn_Firuze m-2 w-min-75" onclick="Btn_Select(this, 'AreaBtn_B'); FastReportAjax('3M', 'IncomingReportBtn', '_B', 'LimitDate_B');">سه ماه</button>
+                        <button type="button" class="BTN btn_Pill btn_Firuze m-2 w-min-75" onclick="Btn_Select(this, 'AreaBtn_B'); FastReportAjax('TM', 'IncomingReportBtn', '_B', 'LimitDate_B');">ماه جاری</button>
+                        <button type="button" class="BTN btn_Top btn_Light m-2 w-min-75" onclick="Btn_Select(this, 'AreaBtn_B'); AreaToggel('ReportSaz_B');">گزارش ساز <span class="text-primary icofont-00x icofont-cubes"></span></button>
+                    </div>
+                    <div id="ReportSaz_B" class="ReportSaz">
+                        <form method="get" data-ajax="true" data-ajax-method="get"
+                              data-ajax-begin="SpinnerShow('IncomingReport', 'چند لحظه صبر کنید');"
+                              data-ajax-url="?handler=IncomingReport"
+                              data-ajax-update="#IncomingReport">
+                                
+                            <div class="row">
+                                <div class="col-12 col-sm-3">
+                                    <div class="w-max-180">
+                                     <div class="mb-3"><span class="control-label">محدوده تاریخ</span>
+                                         <select class="control-input" id="LimitDate_B" onchange="LimitDateAjax(this,'_B');">
+                                            <option value="0" selected>انتخاب شود</option>
+                                            <option value="TD">امروز</option>
+                                            <option value="1W">یک هفته</option>
+                                            <option value="2W">دو هفته</option>
+                                            <option value="1M">یک ماه</option>
+                                            <option value="TM">ماه جاری</option>
+                                            <option value="LM">ماه قبل</option>
+                                            <option value="3M">سه ماه</option>
+                                            <option value="6M">شش ماه</option>
+                                            <option value="1Y">یکسال</option>
+                                            <option value="TY">امسال</option>
+                                            <option value="LY">پارسال</option>
+                                          </select>
+                                          </div>
+                                         <div id="waitLimitDate_B"></div>
+                                          <div class="mb-3">
+                                         <span class="control-label">از تاریخ</span>
+                                         <div class="control-Date"><input id="FromDate_B" maxlength="10" class="usage control-input-plaintext" value="@Model.formData.Today" /></div>
+                                          </div>
+                                          <div class="mb-3">
+                                         <span class="control-label">تا تاریخ</span>
+                                         <div class="control-Date"><input id="ToDate_B" maxlength="10" class="usage control-input-plaintext" value="@Model.formData.Today" /></div>
+                                          </div>
+                                     </div>
+                                </div>
+                                <div class="col-6 col-sm-3">
+                                     <div class="mb-3"><span class="control-label">شماره سند</span>
+                                     <input class="control-input" name="Code" />
+                                     </div>
+
+                                     <div class="mb-3"><span class="control-label">نوع سند وارده</span>
+                                     <select class="control-input" name="KndDoc">
+                                        <option value="0">همه</option>
+                                          @foreach (DataRow item in Model.ListDoc.Rows)
+                                          {
+                                              if (@item["KndForm"].ToString() == "1")
+                                              {
+                                                  <option value="@item["Si"]">@item["DocName"]</option>
+                                              }
+                                          }
+                                     </select></div>
+
+                                     <div class="mb-3"><span class="control-label">به انبار</span>
+                                     <select class="control-input" name="Id_AnbarTo">
+                                        <option value="0">همه</option>
+                                          @foreach (DataRow inv in Model.ListInv.Rows)
+                                          {
+                                              <option value="@inv["Si"]">@inv["Anbar"]</option>
+                                          }
+                                     </select></div>
+                                </div>
+                                <div class="col-6 col-sm-3">
+                                     <div class="mb-3"><span class="control-label">کد یا نام کالا</span>
+                                    <input class="control-input" name="NameTaraf" />
+                                     </div>
+
+                                     <div class="mb-3"><span class="control-label">تأمین‌کننده یا مبدأ کالا</span>
+                                    <input class="control-input" />
+                                     </div>
+
+                                     <div class="mb-3"><span class="control-label">وضعیت سند</span>
+                                     <select class="control-input" name="Sit">
+                                        <option value="100">همه</option>
+                                        <option value="1">پیش نویس</option>
+                                        <option value="2">قطعی شده</option>
+                                        <option value="0">باطل شده</option>
+                                     </select></div>
+                                </div>
+                                <div class="col-sm-3 d-flex justify-content-end align-items-end">
+                                     <input type="hidden" name="DateFrom" id="IncomingDateFrom" />
+                                     <input type="hidden" name="DateTo" id="IncomingDateTo" />
+                                     <input type="hidden" name="Id_AnbarFrom" value="0" />
+                                     <input type="hidden" name="Id_Taraf" value="0" />
+                                     <input type="hidden" name="Tozihat" value="" />
+                                     <button type="submit" id="IncomingReportBtn" onclick="document.getElementById('IncomingDateFrom').value = document.getElementById('FromDate_B').value; document.getElementById('IncomingDateTo').value = document.getElementById('ToDate_B').value; AreaUp('ReportSaz_B');" class="BTN btn_Pill btn_Blue2 w-min-200">نمایش گزارش <i class="icofont-2x icofont-search-2"></i></button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-3" id="IncomingReport">
+                <div class="alert alert-primary w-max-1000 mx-auto">
+                    <h5 class="pb-2">راهنمای سریع اسناد وارده</h5>
+                    <ul class="mb-0">
+                        <li>برای ثبت ورود کالا، از دکمه «افزودن سند وارده جدید» استفاده کنید.</li>
+                        <li>نوع سند وارده می‌تواند خرید، تولید، برگشت از پیمانکار و سایر باشد.</li>
+                        <li>برای گزارش سریع، محدوده زمانی موردنظر را انتخاب کنید.</li>
+                        <li>برای گزارش دقیق‌تر، «گزارش ساز» را باز کرده و فیلترهای ورود را تکمیل کنید.</li>
+                    </ul>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="tab-pane fade" id="tab_C">
+            @{
+                pagesitem = Model.formData.Pages.Select("RJ = 3").First();
+            }
+            <div class="OnvanSafhe">
+                <h6 class="shadow">@pagesitem["OnvanPage"]</h6>
+            </div>
+
+            @if (!string.IsNullOrEmpty(pagesitem["HeaderPage"].ToString()))
+            {
+                <div class="alert alert-secondary">
+                    @Html.Raw(HttpUtility.HtmlDecode(pagesitem["HeaderPage"].ToString()))
+                </div>
+            }
+            <div class="w-max-1000 mx-auto">
+                <form method="get" data-ajax="true" data-ajax-method="get"
+                      data-ajax-begin="MsgFormSpinner('A','سند صادره','چند لحظه صبر کنید');"
+                      data-ajax-url="?handler=FormOutgoing"
+                      data-ajax-update="#MsgForm_A_MATN">
+                    <input type="submit" hidden id="FormOutgoingBtn" name="IDSanad" value="0" />
+                    <div class="px-2 text-end"><button type="button" class="BTN btn_Pill btn_Blue2 w-min-200" onclick="ClickBtnSimpl('FormOutgoingBtn','0');"><span>افزودن سند صادره جدید</span><i class="icofont-00x icofont-plus"></i></button></div>
+                </form>
+
+
+                <div class="filterArea mt-3">
+                    <div id="AreaBtn_C">
+                        <button type="button" class="BTN btn_Pill btn_Firuze m-2 w-min-75" onclick="Btn_Select(this, 'AreaBtn_C'); FastReportAjax('TD', 'OutgoingReportBtn', '_C', 'LimitDate_C');">امروز</button>
+                        <button type="button" class="BTN btn_Pill btn_Firuze m-2 w-min-75" onclick="Btn_Select(this, 'AreaBtn_C'); FastReportAjax('1W', 'OutgoingReportBtn', '_C', 'LimitDate_C');">هفته</button>
+                        <button type="button" class="BTN btn_Pill btn_Firuze m-2 w-min-75" onclick="Btn_Select(this, 'AreaBtn_C'); FastReportAjax('2W', 'OutgoingReportBtn', '_C', 'LimitDate_C');">دوهفته</button>
+                        <button type="button" class="BTN btn_Pill btn_Firuze m-2 w-min-75" onclick="Btn_Select(this, 'AreaBtn_C'); FastReportAjax('1M', 'OutgoingReportBtn', '_C', 'LimitDate_C');">یک ماه</button>
+                        <button type="button" class="BTN btn_Pill btn_Firuze m-2 w-min-75" onclick="Btn_Select(this, 'AreaBtn_C'); FastReportAjax('3M', 'OutgoingReportBtn', '_C', 'LimitDate_C');">سه ماه</button>
+                        <button type="button" class="BTN btn_Pill btn_Firuze m-2 w-min-75" onclick="Btn_Select(this, 'AreaBtn_C'); FastReportAjax('TM', 'OutgoingReportBtn', '_C', 'LimitDate_C');">ماه جاری</button>
+                        <button type="button" class="BTN btn_Top btn_Light m-2 w-min-75" onclick="Btn_Select(this, 'AreaBtn_C'); AreaToggel('ReportSaz_C');">گزارش ساز <span class="text-primary icofont-00x icofont-cubes"></span></button>
+                    </div>
+                    <div id="ReportSaz_C" class="ReportSaz">
+                        <form method="get" data-ajax="true" data-ajax-method="get"
+                              data-ajax-begin="SpinnerShow('OutgoingReport', 'چند لحظه صبر کنید');"
+                              data-ajax-url="?handler=OutgoingReport"
+                              data-ajax-update="#OutgoingReport">
+                            <div class="row">
+                                <div class="col-12 col-sm-3">
+                                    <div class="w-max-180">
+                                         <div class="mb-3"><span class="control-label">محدوده تاریخ</span>
+                                         <select class="control-input" id="LimitDate_C" onchange="LimitDateAjax(this,'_C');">
+                                             <option value="0" selected>انتخاب شود</option>
+                                             <option value="TD">امروز</option>
+                                             <option value="1W">یک هفته</option>
+                                             <option value="2W">دو هفته</option>
+                                             <option value="1M">یک ماه</option>
+                                             <option value="3M">سه ماه</option>
+                                             <option value="LM">ماه قبل</option>
+                                             <option value="6M">شش ماه</option>
+                                             <option value="1Y">یکسال</option>
+                                             <option value="TY">امسال</option>
+                                             <option value="LY">پارسال</option>
+                                          </select></div>
+                                         <div id="waitLimitDate_C"></div>
+                                          <div class="mb-3">
+                                         <span class="control-label">از تاریخ</span>
+                                          <div class="control-Date"><input id="FromDate_C" maxlength="10" name="DateFrom" class="usage control-input-plaintext" value="@Model.formData.Today" /></div>
+                                          </div>
+                                          <div class="mb-3">
+                                         <span class="control-label">تا تاریخ</span>
+                                          <div class="control-Date"><input id="ToDate_C" maxlength="10" name="DateTo" class="usage control-input-plaintext" value="@Model.formData.Today" /></div>
+                                          </div>
+                                    </div>
+                                </div>
+                                <div class="col-6 col-sm-3">
+                                       <div class="mb-3"><span class="control-label">شماره سند</span>
+                                       <input class="control-input" name="Code" />
+                                       </div>
+
+                                     <div class="mb-3"><span class="control-label">نوع سند صادره</span>
+                                     <select class="control-input" name="KndDoc">
+                                        <option value="0">همه</option>
+                                          @foreach (DataRow item in Model.ListDoc.Rows)
+                                          {
+                                              if (@item["KndForm"].ToString() == "2")
+                                              {
+                                                  <option value="@item["Si"]">@item["DocName"]</option>
+                                              }
+                                          }
+                                     </select></div>
+
+                                     <div class="mb-3"><span class="control-label">از انبار</span>
+                                     <select class="control-input" name="Id_AnbarFrom">
+                                        <option value="0">همه</option>
+                                          @foreach (DataRow inv in Model.ListInv.Rows)
+                                          {
+                                              <option value="@inv["Si"]">@inv["Anbar"]</option>
+                                          }
+                                     </select></div>
+                                </div>
+                                <div class="col-6 col-sm-3">
+                                       <div class="mb-3"><span class="control-label">تحویل گیرنده/پیمانکار</span>
+                                       <input class="control-input" name="NameTaraf" />
+                                       </div>
+                                      
+                                       <div class="mb-3"><span class="control-label">کد یا نام کالا</span>
+                                      <input class="control-input" />
+                                       </div>
+                                      
+                                     <div class="mb-3"><span class="control-label">وضعیت سند</span>
+                                    <select class="control-input" name="Sit">
+                                        <option value="100">همه</option>
+                                        <option value="1">پیش نویس</option>
+                                        <option value="2">قطعی شده</option>
+                                        <option value="0">باطل شده</option>
+                                     </select></div>
+                                </div>
+                                <div class="col-sm-3 d-flex justify-content-end align-items-end">
+                                     <input type="hidden" name="Id_AnbarTo" value="0" />
+                                     <input type="hidden" name="Id_Taraf" value="0" />
+                                     <input type="hidden" name="Tozihat" value="" />
+                                     <button type="submit" id="OutgoingReportBtn" onclick="AreaUp('ReportSaz_C');" class="BTN btn_Pill btn_Blue2 w-min-200">نمایش گزارش <i class="icofont-2x icofont-search-2"></i></button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+            <div class="mt-3" id="OutgoingReport">
+                  <div class="alert alert-primary w-max-1000 mx-auto">
+                    <h5 class="pb-2">راهنمای سریع اسناد صادره</h5>
+                    <ul class="mb-0">
+                        <li>برای ثبت خروج کالا، از دکمه «افزودن سند صادره جدید» استفاده کنید.</li>
+                        <li>ارسال به تولید، ارسال به پیمانکار و انتقال بین انبارها از طریق «نوع سند صادره» انتخاب می‌شوند.</li>
+                        <li>برای گزارش سریع، محدوده زمانی موردنظر را انتخاب کنید.</li>
+                        <li>برای گزارش دقیق‌تر، «گزارش ساز» را باز کرده و فیلترهای خروج را تکمیل کنید.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="tab-pane fade" id="tab_D">
+            @{
+                pagesitem = Model.formData.Pages.Select("RJ = 4").First();
+            }
+            <div class="OnvanSafhe">
+                <h6 class="shadow">@pagesitem["OnvanPage"]</h6>
+            </div>
+
+            @if (!string.IsNullOrEmpty(pagesitem["HeaderPage"].ToString()))
+            {
+                <div class="alert alert-secondary">
+                    @Html.Raw(HttpUtility.HtmlDecode(pagesitem["HeaderPage"].ToString()))
+                </div>
+            }
+            <div class="w-max-1000 mx-auto">
+                <form method="get" data-ajax="true" data-ajax-method="get"
+                      data-ajax-begin="MsgFormSpinner('A','سند انتقالی','چند لحظه صبر کنید');"
+                      data-ajax-url="?handler=FormTransfer"
+                      data-ajax-update="#MsgForm_A_MATN">
+                    <input type="submit" hidden id="FormTransferBtn" name="IDSanad" value="0" />
+                    <div class="px-2 text-end"><button type="button" class="BTN btn_Pill btn_Blue2 w-min-200" onclick="ClickBtnSimpl('FormTransferBtn','0');"><span>افزودن سند انتقالی جدید</span><i class="icofont-00x icofont-plus"></i></button></div>
+                </form>
+                <div class="filterArea mt-3">
+                    <div id="AreaBtn_D">
+                        <button type="button" class="BTN btn_Pill btn_Firuze m-2 w-min-75" onclick="Btn_Select(this, 'AreaBtn_D'); FastReportAjax('TD', 'TransferReportBtn', '_D', 'LimitDate_D');">امروز</button>
+                        <button type="button" class="BTN btn_Pill btn_Firuze m-2 w-min-75" onclick="Btn_Select(this, 'AreaBtn_D'); FastReportAjax('1W', 'TransferReportBtn', '_D', 'LimitDate_D');">هفته</button>
+                        <button type="button" class="BTN btn_Pill btn_Firuze m-2 w-min-75" onclick="Btn_Select(this, 'AreaBtn_D'); FastReportAjax('2W', 'TransferReportBtn', '_D', 'LimitDate_D');">دوهفته</button>
+                        <button type="button" class="BTN btn_Pill btn_Firuze m-2 w-min-75" onclick="Btn_Select(this, 'AreaBtn_D'); FastReportAjax('1M', 'TransferReportBtn', '_D', 'LimitDate_D');">یک ماه</button>
+                        <button type="button" class="BTN btn_Pill btn_Firuze m-2 w-min-75" onclick="Btn_Select(this, 'AreaBtn_D'); FastReportAjax('3M', 'TransferReportBtn', '_D', 'LimitDate_D');">سه ماه</button>
+                        <button type="button" class="BTN btn_Pill btn_Firuze m-2 w-min-75" onclick="Btn_Select(this, 'AreaBtn_D'); FastReportAjax('TM', 'TransferReportBtn', '_D', 'LimitDate_D');">ماه جاری</button>
+                        <button type="button" class="BTN btn_Top btn_Light m-2 w-min-75" onclick="Btn_Select(this, 'AreaBtn_D'); AreaToggel('ReportSaz_D');">گزارش ساز <span class="text-primary icofont-00x icofont-cubes"></span></button>
+                    </div>
+                    <div id="ReportSaz_D" class="ReportSaz">
+                        <form method="get" data-ajax="true" data-ajax-method="get" data-ajax-begin="SpinnerShow('TransferReport', 'چند لحظه صبر کنید');" data-ajax-url="?handler=TransferReport" data-ajax-update="#TransferReport">
+                            <div class="row">
+                                 <div class="col-12 col-sm-3"><div class="w-max-180">
+                                     <div class="mb-3"><span class="control-label">محدوده تاریخ</span><select class="control-input" id="LimitDate_D" onchange="LimitDateAjax(this,'_D');"><option value="0" selected>انتخاب شود</option><option value="TD">امروز</option><option value="1W">یک هفته</option><option value="2W">دو هفته</option><option value="1M">یک ماه</option><option value="TM">ماه جاری</option><option value="LM">ماه قبل</option><option value="3M">سه ماه</option><option value="6M">شش ماه</option><option value="1Y">یکسال</option><option value="TY">امسال</option><option value="LY">پارسال</option></select></div>
+                                     <div id="waitLimitDate_D"></div>
+                                     <div class="mb-3"><span class="control-label">از تاریخ</span><div class="control-Date"><input id="FromDate_D" maxlength="10" name="DateFrom" class="usage control-input-plaintext" value="@Model.formData.Today" /></div></div>
+                                     <div class="mb-3"><span class="control-label">تا تاریخ</span><div class="control-Date"><input id="ToDate_D" maxlength="10" name="DateTo" class="usage control-input-plaintext" value="@Model.formData.Today" /></div></div>
+                                 </div></div>
+                                 <div class="col-6 col-sm-3">
+                                     <div class="mb-3"><span class="control-label">شماره سند</span><input class="control-input" name="Code" /></div>
+                                     <div class="mb-3"><span class="control-label">نوع سند انتقالی</span><select class="control-input" name="KndDoc"><option value="0">همه</option>@foreach (DataRow item in Model.ListDoc.Rows) { <option value="@item["Si"]">@item["DocName"]</option> }</select></div>
+                                     <div class="mb-3"><span class="control-label">از انبار</span><select class="control-input" name="Id_AnbarFrom"><option value="0">همه</option>@foreach (DataRow inv in Model.ListInv.Rows) { <option value="@inv["Si"]">@inv["Anbar"]</option> }</select></div>
+                                 </div>
+                                 <div class="col-6 col-sm-3"><div class="mb-3"><span class="control-label">به انبار</span>
+                                    <select class="control-input" name="Id_AnbarTo">
+                                        <option value="0">همه</option>
+                                        @foreach (DataRow inv in Model.ListInv.Rows) 
+                                        { <option value="@inv["Si"]">@inv["Anbar"]</option> }
+                                     </select></div>
+                                     <div class="mb-3"><span class="control-label">تحویل‌گیرنده</span>
+                                    <input class="control-input" name="NameTaraf" />
+                                     </div>
+                                     <div class="mb-3"><span class="control-label">وضعیت سند</span>
+                                    <select class="control-input" name="Sit">
+                                        <option value="100">همه</option>
+                                        <option value="1">پیش نویس</option>
+                                        <option value="2">قطعی شده</option>
+                                        <option value="0">باطل شده</option>
+                                     </select></div>
+                                </div>
+                                <div class="col-sm-3 d-flex justify-content-end align-items-end"><input type="hidden" name="Id_Taraf" value="0" /><input type="hidden" name="Tozihat" value="" /><button type="submit" id="TransferReportBtn" onclick="AreaUp('ReportSaz_D');" class="BTN btn_Pill btn_Blue2 w-min-200">نمایش گزارش <i class="icofont-2x icofont-search-2"></i></button></div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+            <div class="mt-3" id="TransferReport">
+                <div class="alert alert-primary w-max-1000 mx-auto">
+                    <h5 class="pb-2">راهنمای سریع اسناد انتقالی</h5>
+                    <ul class="mb-0">
+                        <li>برای ثبت انتقال بین انبارها، دکمه «افزودن سند انتقالی جدید» را انتخاب کنید.</li>
+                        <li>در سند انتقالی، انبار مبدأ و انبار مقصد باید متفاوت باشند.</li>
+                        <li>برای گزارش سریع، یکی از محدوده‌های زمانی را انتخاب کنید.</li>
+                        <li>برای گزارش دقیق، اطلاعات سند مرتبط، کالا، مبدأ و پیمانکار را در «گزارش ساز» وارد کنید.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="tab-pane fade" id="tab_E">
+            @{
+                pagesitem = Model.formData.Pages.Select("RJ = 5").First();
+            }
+            <div class="OnvanSafhe">
+                <h6 class="shadow">@pagesitem["OnvanPage"]</h6>
+            </div>
+
+            @if (!string.IsNullOrEmpty(pagesitem["HeaderPage"].ToString()))
+            {
+                <div class="alert alert-secondary">
+                    @Html.Raw(HttpUtility.HtmlDecode(pagesitem["HeaderPage"].ToString()))
+                </div>
+            }
+            <div class="w-max-1000 mx-auto">
+                <div class="px-2 text-end"><button type="button" class="BTN btn_Pill btn_Blue2 w-min-200"><span>افزودن سند برگشت جدید</span><i class="icofont-00x icofont-plus"></i></button></div>
+                 <div class="filterArea mt-3"><div id="AreaBtn_E"><button type="button" class="BTN btn_Pill btn_Firuze m-2 w-min-75" onclick="Btn_Select(this, 'AreaBtn_E'); FastReportAjax('TD', 'ReturnReportBtn', '_E', 'LimitDate_E');">امروز</button><button type="button" class="BTN btn_Pill btn_Firuze m-2 w-min-75" onclick="Btn_Select(this, 'AreaBtn_E'); FastReportAjax('1W', 'ReturnReportBtn', '_E', 'LimitDate_E');">هفته</button><button type="button" class="BTN btn_Pill btn_Firuze m-2 w-min-75" onclick="Btn_Select(this, 'AreaBtn_E'); FastReportAjax('2W', 'ReturnReportBtn', '_E', 'LimitDate_E');">دوهفته</button><button type="button" class="BTN btn_Pill btn_Firuze m-2 w-min-75" onclick="Btn_Select(this, 'AreaBtn_E'); FastReportAjax('1M', 'ReturnReportBtn', '_E', 'LimitDate_E');">یک ماه</button><button type="button" class="BTN btn_Pill btn_Firuze m-2 w-min-75" onclick="Btn_Select(this, 'AreaBtn_E'); FastReportAjax('3M', 'ReturnReportBtn', '_E', 'LimitDate_E');">سه ماه</button><button type="button" class="BTN btn_Pill btn_Firuze m-2 w-min-75" onclick="Btn_Select(this, 'AreaBtn_E'); FastReportAjax('TM', 'ReturnReportBtn', '_E', 'LimitDate_E');">ماه جاری</button><button type="button" class="BTN btn_Top btn_Light m-2 w-min-75" onclick="Btn_Select(this, 'AreaBtn_E'); AreaToggel('ReportSaz_E');">گزارش ساز <span class="text-primary icofont-00x icofont-cubes"></span></button></div><div id="ReportSaz_E" class="ReportSaz"><form method="get"><div class="row"><div class="col-12 col-sm-3"><div class="w-max-180"><div class="mb-3"><span class="control-label">محدوده تاریخ</span><select class="control-input" id="LimitDate_E" onchange="LimitDateAjax(this,'_E');"><option value="0" selected>انتخاب شود</option><option value="TD">امروز</option><option value="1W">یک هفته</option><option value="2W">دو هفته</option><option value="1M">یک ماه</option><option value="TM">ماه جاری</option><option value="LM">ماه قبل</option><option value="3M">سه ماه</option><option value="6M">شش ماه</option><option value="1Y">یکسال</option><option value="TY">امسال</option><option value="LY">پارسال</option></select></div><div id="waitLimitDate_E"></div><div class="mb-3"><span class="control-label">از تاریخ</span><div class="control-Date"><input id="FromDate_E" maxlength="10" class="usage control-input-plaintext" value="@Model.formData.Today" /></div></div><div class="mb-3"><span class="control-label">تا تاریخ</span><div class="control-Date"><input id="ToDate_E" maxlength="10" class="usage control-input-plaintext" value="@Model.formData.Today" /></div></div></div></div><div class="col-6 col-sm-3"><div class="mb-3"><span class="control-label">شماره سند</span><input class="control-input" /></div><div class="mb-3"><span class="control-label">نوع برگشت</span><select class="control-input"><option>همه</option></select></div><div class="mb-3"><span class="control-label">انبار مقصد</span><select class="control-input"><option>همه</option></select></div><div class="mb-3"><span class="control-label">مبدأ برگشت</span><select class="control-input"><option>همه</option><option>تولید</option><option>پیمانکار</option><option>سایر</option></select></div></div><div class="col-6 col-sm-3"><div class="mb-3"><span class="control-label">پیمانکار</span><input class="control-input" /></div><div class="mb-3"><span class="control-label">کد یا نام کالا</span><input class="control-input" /></div><div class="mb-3"><span class="control-label">شماره سند صادره مرتبط</span><input class="control-input" /></div></div><div class="col-sm-3 d-flex justify-content-end align-items-end"><button type="submit" id="ReturnReportBtn" onclick="AreaUp('ReportSaz_E');" class="BTN btn_Pill btn_Blue2 w-min-200">نمایش گزارش <i class="icofont-2x icofont-search-2"></i></button></div></div></form></div></div>
+            </div>
+            <div class="mt-3" id="ReturnReport">
+                <div class="alert alert-primary w-max-1000 mx-auto">
+                    <h5 class="pb-2">راهنمای سریع برگشت کالا</h5>
+                    <ul class="mb-0">
+                        <li>برای ثبت برگشت کالا، دکمه «افزودن سند برگشت جدید» را انتخاب کنید.</li>
+                        <li>مبدأ برگشت می‌تواند تولید، پیمانکار یا سایر مبدأها باشد.</li>
+                        <li>برای گزارش سریع، یکی از محدوده‌های زمانی را انتخاب کنید.</li>
+                        <li>برای گزارش دقیق، اطلاعات سند مرتبط، کالا، مبدأ و پیمانکار را در «گزارش ساز» وارد کنید.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="tab-pane fade" id="tab_F">
+            @{
+                pagesitem = Model.formData.Pages.Select("RJ = 6").First();
+            }
+            <div class="OnvanSafhe">
+                <h6 class="shadow">@pagesitem["OnvanPage"]</h6>
+            </div>
+
+            @if (!string.IsNullOrEmpty(pagesitem["HeaderPage"].ToString()))
+            {
+                <div class="alert alert-secondary">
+                    @Html.Raw(HttpUtility.HtmlDecode(pagesitem["HeaderPage"].ToString()))
+                </div>
+            }
+            <div class="w-max-1000 mx-auto">
+                <div class="filterArea mt-3">
+                    <div id="AreaBtn_F">
+                        <button type="button" class="BTN btn_Pill btn_Firuze m-2 w-min-75" onclick="Btn_Select(this, 'AreaBtn_F'); FastReportAjax('TD', 'KardexReportBtn', '_F', 'LimitDate_F');">امروز</button>
+                        <button type="button" class="BTN btn_Pill btn_Firuze m-2 w-min-75" onclick="Btn_Select(this, 'AreaBtn_F'); FastReportAjax('1W', 'KardexReportBtn', '_F', 'LimitDate_F');">هفته</button>
+                        <button type="button" class="BTN btn_Pill btn_Firuze m-2 w-min-75" onclick="Btn_Select(this, 'AreaBtn_F'); FastReportAjax('2W', 'KardexReportBtn', '_F', 'LimitDate_F');">دوهفته</button>
+                        <button type="button" class="BTN btn_Pill btn_Firuze m-2 w-min-75" onclick="Btn_Select(this, 'AreaBtn_F'); FastReportAjax('1M', 'KardexReportBtn', '_F', 'LimitDate_F');">یک ماه</button>
+                        <button type="button" class="BTN btn_Pill btn_Firuze m-2 w-min-75" onclick="Btn_Select(this, 'AreaBtn_F'); FastReportAjax('3M', 'KardexReportBtn', '_F', 'LimitDate_F');">سه ماه</button>
+                        <button type="button" class="BTN btn_Pill btn_Firuze m-2 w-min-75" onclick="Btn_Select(this, 'AreaBtn_F'); FastReportAjax('TM', 'KardexReportBtn', '_F', 'LimitDate_F');">ماه جاری</button>
+                        <button type="button" class="BTN btn_Top btn_Light m-2 w-min-75" onclick="Btn_Select(this, 'AreaBtn_F'); AreaToggel('ReportSaz_F');">گزارش ساز <span class="text-primary icofont-00x icofont-cubes"></span></button>
+                    </div>
+                    <div id="ReportSaz_F" class="ReportSaz">
+                        <form method="get" data-ajax="true" data-ajax-method="get"
+                              data-ajax-begin="SpinnerShow('GardeshReport', 'چند لحظه صبر کنید');"
+                              data-ajax-url="?handler=GardeshReport"
+                              data-ajax-update="#GardeshReport">
+
+                          <div class="row">
+                            <div class="col-12 col-sm-3">
+                                <div class="w-max-180">
+                                     <div class="mb-3"><span class="control-label">محدوده تاریخ</span>
+                                        <select class="control-input" id="LimitDate_F" onchange="LimitDateAjax(this,'_F');">
+                                            <option value="0" selected>انتخاب شود</option><option value="TD">امروز</option>
+                                            <option value="1W">یک هفته</option>
+                                            <option value="2W">دو هفته</option>
+                                            <option value="1M">یک ماه</option>
+                                            <option value="TM">ماه جاری</option>
+                                            <option value="LM">ماه قبل</option>
+                                            <option value="3M">سه ماه</option>
+                                            <option value="6M">شش ماه</option>
+                                            <option value="1Y">یکسال</option>
+                                            <option value="TY">امسال</option>
+                                            <option value="LY">پارسال</option>
+                                         </select>
+                                     </div>
+                                    <div id="waitLimitDate_F"></div>
+                                     <div class="mb-3">
+                                    <span class="control-label">از تاریخ</span>
+                                    <div class="control-Date"><input id="FromDate_F" maxlength="10" name="FromDate" required class="usage control-input-plaintext" value="@Model.formData.Today" /></div>
+                                     </div>
+                                     <div class="mb-3">
+                                    <span class="control-label">تا تاریخ</span>
+                                    <div class="control-Date"><input id="ToDate_F" maxlength="10" name="ToDate" required class="usage control-input-plaintext" value="@Model.formData.Today" /></div>
+                                     </div>
+                                </div>
+                             </div>
+                             <div class="col-6 col-sm-3">
+                                   <div class="mb-3"><span class="control-label">نوع فرم</span>
+                                  <select class="control-input" name="KndForm">
+                                      <option value="0">همه</option>
+                                      <option value="1">وارده</option>
+                                      <option value="2">صادره</option>
+                                      <option value="3">انتقالی</option>
+                                   </select></div>
+                                   <div class="mb-3"><span class="control-label">نوع سند</span>
+                                  <select class="control-input" name="KndDoc">
+                                      <option value="0">همه</option>
+                                      @foreach (DataRow item in Model.ListDoc.Rows)
+                                      {
+                                          <option value="@item["Si"]">@item["DocName"]</option>
+                                      }
+                                   </select></div>
+                                   <div class="mb-3"><span class="control-label">شماره سند</span>
+                                  <input class="control-input" name="Code" />
+                               </div>
+                              </div>
+                              <div class="col-6 col-sm-3">
+                                   <div class="mb-3"><span class="control-label">انبار گردش</span>
+                                  <select class="control-input" name="Id_Anbar">
+                                      <option value="0">همه</option>
+                                      @foreach (DataRow inv in Model.ListInv.Rows)
+                                      {
+                                          <option value="@inv["Si"]">@inv["Anbar"]</option>
+                                      }
+                                   </select></div>
+                                   <div class="mb-3"><span class="control-label">کالا</span>
+                                  <input class="control-input" name="NameKala" />
+                                   </div>
+                                   <div class="mb-3"><span class="control-label">واحد بسته‌بندی</span>
+                                  <input class="control-input" type="text" min="0" name="NameBasteBandi" value="" />
+                                   </div>
+                             </div>
+                              <div class="col-6 col-sm-3">
+                                   <div class="mb-3"><span class="control-label">طرف حساب</span>
+                                  <input class="control-input" name="NameTaraf" />
+                                   </div>
+                                   <div class="mb-3"><span class="control-label">توضیحات هدر</span>
+                                  <input class="control-input" name="TozihatHd" />
+                                   </div>
+                                   <div class="mb-3"><span class="control-label">توضیحات ردیف</span>
+                                  <input class="control-input" name="TozihatDt" />
+                                   </div>
+                              </div>
+                              <div class="col-6 col-sm-3">
+                                   <div class="mb-3"><span class="control-label">مرتب‌سازی</span>
+                                  <select class="control-input" name="SortType">
+                                      <option value="0">پیش‌فرض</option>
+                                      <option value="1">تاریخ صعودی</option>
+                                      <option value="2">تاریخ نزولی</option>
+                                      <option value="3">شماره سند صعودی</option>
+                                      <option value="4">شماره سند نزولی</option>
+                                  </select></div>
+                             </div>
+                              <div class="col-sm-3 d-flex justify-content-end align-items-end">
+                                 <button type="submit" id="KardexReportBtn" onclick="AreaUp('ReportSaz_F');" class="BTN btn_Pill btn_Blue2 w-min-200">نمایش گزارش <i class="icofont-2x icofont-search-2"></i></button>
+                             </div>
+                          </div>
+                       </form>
+                   </div>
+                </div>
+            </div>
+            <div class="mt-3" id="GardeshReport">
+                <div class="alert alert-primary w-max-1000 mx-auto">
+                    <h5 class="pb-2">راهنمای سریع کاردکس</h5>
+                    <ul class="mb-0">
+                        <li>کد یا نام کالا و انبار موردنظر را در «گزارش ساز» انتخاب کنید.</li>
+                        <li>نوع گردش می‌تواند وارده، صادره، برگشت، تعدیل یا انتقال باشد.</li>
+                        <li>برای مشاهده گردش در یک بازه مشخص، محدوده زمانی سریع یا تاریخ دستی را انتخاب کنید.</li>
+                        <li>خلاصه موجودی اول دوره، وارده، صادره و پایان دوره در بالای گزارش نمایش داده می‌شود.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="tab-pane fade" id="tab_G">
+            @{
+                pagesitem = Model.formData.Pages.Select("RJ = 7").First();
+            }
+            <div class="OnvanSafhe">
+                <h6 class="shadow">@pagesitem["OnvanPage"]</h6>
+            </div>
+
+            @if (!string.IsNullOrEmpty(pagesitem["HeaderPage"].ToString()))
+            {
+                <div class="alert alert-secondary">
+                    @Html.Raw(HttpUtility.HtmlDecode(pagesitem["HeaderPage"].ToString()))
+                </div>
+            }
+
+            <div class="w-max-1000 mx-auto">
+                <div class="filterArea mt-3">
+                    <form method="get" data-ajax="true" data-ajax-method="get"
+                          data-ajax-begin="SpinnerShow('InventoryReport', 'چند لحظه صبر کنید');"
+                          data-ajax-url="?handler=InventoryReport"
+                          data-ajax-update="#InventoryReport">
+                        <div class="row">
+                            <div class="col-6 col-sm-3">
+                               <div class="mb-3">
+                                   <span class="control-label">انبار</span>
+                                     <select class="control-input" name="Id_Anbar">
+                                         <option value="0">همه</option>
+                                         @foreach (DataRow inv in Model.ListInv.Rows)
+                                         {
+                                             <option value="@inv["Si"]">@inv["Anbar"]</option>
+                                         }
+                                    </select>
+                               </div>
+                            </div>
+                            <div class="col-6 col-sm-3">
+                                <div class="mb-3">
+                                    <span class="control-label">گروه کالا</span>
+                                    <select class="control-input" name="Id_Group">
+                                        <option value="0">همه</option>
+                                        @foreach (DataRow cat in Model.ListCategories.Rows)
+                                        {
+                                            <option value="@cat["Si"]">@cat["TpCategoryFull"]</option>
+                                        }
+                                    </select>
+                                </div>
+                                <div class="mb-3">
+                                    <span class="control-label">کد یا شرح کالا</span>
+                                    <input class="control-input" name="NameKala" placeholder="کد یا نام و یا بخشی از شرح محصول ..." />
+                                </div>
+                            </div>
+                            <div class="col-6 col-sm-3">
+                                <div class="mb-3">
+                                    <span class="control-label">وضعیت موجودی</span>
+                                    <select class="control-input" name="KndMojoodi">
+                                         <option value="0">همه</option>
+                                         <option value="1">دارای موجودی</option>
+                                         <option value="2">بدون موجودی</option>
+                                         <option value="3">زیر حداقل موجودی</option>
+                                     </select>
+                                </div>
+                                 <div class="mb-3">
+                                     <span class="control-label">ترتیب نمایش</span>
+                                     <select class="control-input" name="SortBy">
+                                         <option value="1">کد کالا</option>
+                                         <option value="2">نام کالا</option>
+                                         <option value="3">موجودی</option>
+                                         <option value="4">انبار</option>
+                                     </select>
+                                 </div>
+                            </div>
+                            <div class="col-sm-3 d-flex justify-content-end align-items-end">
+                                <button type="submit" id="InventoryReportBtn" class="BTN btn_Pill btn_Blue2 w-min-200">نمایش گزارش <i class="icofont-2x icofont-search-2"></i></button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+            <div class="mt-3" id="InventoryReport">
+                <div class="alert alert-primary w-max-1000 mx-auto">
+                    <h5 class="pb-2">راهنمای سریع موجودی انبار</h5>
+                    <ul class="mb-0">
+                        <li>برای مشاهده موجودی، انبار و مشخصات کالا را در «گزارش ساز» انتخاب کنید.</li>
+                        <li>وضعیت موجودی شامل دارای موجودی، بدون موجودی و زیر حداقل موجودی است.</li>
+                        <li>محل نگهداری می‌تواند انبار شرکت یا نزد پیمانکار باشد.</li>
+                        <li>پس از تکمیل فیلترها، دکمه «نمایش گزارش» را انتخاب کنید.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        
+        <div class="tab-pane fade" id="tab_H">
+            @{
+                pagesitem = Model.formData.Pages.Select("RJ = 8").First();
+            }
+            <div class="OnvanSafhe">
+                <h6 class="shadow">@pagesitem["OnvanPage"]</h6>
+            </div>
+
+            @if (!string.IsNullOrEmpty(pagesitem["HeaderPage"].ToString()))
+            {
+                <div class="alert alert-secondary">
+                    @Html.Raw(HttpUtility.HtmlDecode(pagesitem["HeaderPage"].ToString()))
+                </div>
+            }
+            <div class="w-max-1000 mx-auto">
+                <div class="px-2 text-end"><button type="button" class="BTN btn_Pill btn_Blue2 w-min-200"><span>افزودن سند تعدیل جدید</span><i class="icofont-00x icofont-plus"></i></button></div>
+                <div class="filterArea mt-3">
+                    <div id="AreaBtn_H">
+                        <button type="button" class="BTN btn_Pill btn_Firuze m-2 w-min-75" onclick="Btn_Select(this, 'AreaBtn_H'); FastReportAjax('TD', 'AdjustmentReportBtn', '_H', 'LimitDate_H');">امروز</button><button type="button" class="BTN btn_Pill btn_Firuze m-2 w-min-75" onclick="Btn_Select(this, 'AreaBtn_H'); FastReportAjax('1W', 'AdjustmentReportBtn', '_H', 'LimitDate_H');">هفته</button><button type="button" class="BTN btn_Pill btn_Firuze m-2 w-min-75" onclick="Btn_Select(this, 'AreaBtn_H'); FastReportAjax('2W', 'AdjustmentReportBtn', '_H', 'LimitDate_H');">دوهفته</button><button type="button" class="BTN btn_Pill btn_Firuze m-2 w-min-75" onclick="Btn_Select(this, 'AreaBtn_H'); FastReportAjax('1M', 'AdjustmentReportBtn', '_H', 'LimitDate_H');">یک ماه</button><button type="button" class="BTN btn_Pill btn_Firuze m-2 w-min-75" onclick="Btn_Select(this, 'AreaBtn_H'); FastReportAjax('3M', 'AdjustmentReportBtn', '_H', 'LimitDate_H');">سه ماه</button><button type="button" class="BTN btn_Pill btn_Firuze m-2 w-min-75" onclick="Btn_Select(this, 'AreaBtn_H'); FastReportAjax('TM', 'AdjustmentReportBtn', '_H', 'LimitDate_H');">ماه جاری</button><button type="button" class="BTN btn_Top btn_Light m-2 w-min-75" onclick="Btn_Select(this, 'AreaBtn_H'); AreaToggel('ReportSaz_H');">گزارش ساز <span class="text-primary icofont-00x icofont-cubes"></span></button></div>
+                        <div id="ReportSaz_H" class="ReportSaz">
+                            <form method="get">
+                                <div class="row">
+                                    <div class="col-12 col-sm-3">
+                                        <div class="w-max-180">
+                                             <div class="mb-3"><span class="control-label">محدوده تاریخ</span>
+                                            <select class="control-input" id="LimitDate_H" onchange="LimitDateAjax(this,'_H');">
+                                                <option value="0" selected>انتخاب شود</option>
+                                                <option value="TD">امروز</option>
+                                                <option value="1W">یک هفته</option>
+                                                <option value="2W">دو هفته</option>
+                                                <option value="1M">یک ماه</option>
+                                                <option value="TM">ماه جاری</option>
+                                                <option value="LM">ماه قبل</option>
+                                                <option value="3M">سه ماه</option>
+                                                <option value="6M">شش ماه</option>
+                                                <option value="1Y">یکسال</option>
+                                                <option value="TY">امسال</option>
+                                                <option value="LY">پارسال</option>
+                                            </select></div>
+                                           <div id="waitLimitDate_H"></div>
+                                            <div class="mb-3"><span class="control-label">از تاریخ</span>
+                                           <div class="control-Date"><input id="FromDate_H" maxlength="10" class="usage control-input-plaintext" value="@Model.formData.Today" /></div>
+                                            </div>
+                                            <div class="mb-3"><span class="control-label">تا تاریخ</span>
+                                           <div class="control-Date"><input id="ToDate_H" maxlength="10" class="usage control-input-plaintext" value="@Model.formData.Today" /></div>
+                                            </div>
+                                       </div>
+                                   </div>
+                                   <div class="col-6 col-sm-3">
+                                        <div class="mb-3">
+                                            <span class="control-label">شماره سند</span>
+                                            <input class="control-input" name="Code" />
+                                        </div>
+                                        <div class="mb-3">
+                                            <span class="control-label">انبار</span>
+                                            <select class="control-input">
+                                               <option>همه</option>
+                                            </select>
+                                        </div>
+                                        <div class="mb-3">
+                                            <span class="control-label">نوع تعدیل</span>
+                                            <select class="control-input">
+                                                <option>همه</option>
+                                                <option>افزایش</option>
+                                                <option>کاهش</option>
+                                            </select>
+                                        </div>
+                                   </div>
+                                  <div class="col-6 col-sm-3">
+                                     <div class="mb-3"><span class="control-label">کد یا نام کالا</span>
+                                        <input class="control-input" name="NameTaraf" />
+                                     </div>
+                                     <div class="mb-3"><span class="control-label">وضعیت سند</span>
+                                     <select class="control-input">
+                                         <option>همه</option>
+                                     </select></div>
+                                  </div>
+                                  <div class="col-sm-3 d-flex justify-content-end align-items-end">
+                                      <button type="submit" id="AdjustmentReportBtn" onclick="AreaUp('ReportSaz_H');" class="BTN btn_Pill btn_Blue2 w-min-200">نمایش گزارش <i class="icofont-2x icofont-search-2"></i></button>
+                                  </div>
+                             </div>
+                         </form>
+                    </div>
+                </div>
+                <div class="mt-3" id="AdjustmentReport">
+                    <div class="alert alert-primary w-max-1000 mx-auto">
+                        <h5 class="pb-2">راهنمای سریع تعدیل موجودی</h5>
+                        <ul class="mb-0">
+                            <li>برای ثبت تعدیل، دکمه «افزودن سند تعدیل جدید» را انتخاب کنید.</li>
+                            <li>نوع تعدیل را افزایش یا کاهش انتخاب کنید.</li>
+                            <li>برای گزارش سریع، محدوده زمانی را انتخاب کنید.</li>
+                            <li>برای گزارش دقیق‌تر، شماره سند، انبار، کالا و وضعیت سند را در «گزارش ساز» وارد کنید.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="tab-pane fade" id="tab_I">
+            @{
+                pagesitem = Model.formData.Pages.Select("RJ = 9").First();
+            }
+            <div class="OnvanSafhe">
+                <h6 class="shadow">@pagesitem["OnvanPage"]</h6>
+            </div>
+
+            @if (!string.IsNullOrEmpty(pagesitem["HeaderPage"].ToString()))
+            {
+                <div class="alert alert-secondary">
+                    @Html.Raw(HttpUtility.HtmlDecode(pagesitem["HeaderPage"].ToString()))
+                </div>
+            }
+
+            <div class="w-max-1000 mx-auto">
+                <div class="px-2 text-end">
+                    <button type="button" class="BTN btn_Pill btn_Blue2 w-min-200"><span>افزودن انبارگردانی جدید</span><i class="icofont-00x icofont-plus"></i></button>
+                </div>
+                <div class="filterArea mt-3">
+                    <div id="AreaBtn_I">
+                        <button type="button" class="BTN btn_Pill btn_Firuze m-2 w-min-75" onclick="Btn_Select(this, 'AreaBtn_I'); FastReportAjax('TD', 'CountReportBtn', '_I', 'LimitDate_I');">امروز</button>
+                        <button type="button" class="BTN btn_Pill btn_Firuze m-2 w-min-75" onclick="Btn_Select(this, 'AreaBtn_I'); FastReportAjax('1W', 'CountReportBtn', '_I', 'LimitDate_I');">هفته</button>
+                        <button type="button" class="BTN btn_Pill btn_Firuze m-2 w-min-75" onclick="Btn_Select(this, 'AreaBtn_I'); FastReportAjax('2W', 'CountReportBtn', '_I', 'LimitDate_I');">دوهفته</button>
+                        <button type="button" class="BTN btn_Pill btn_Firuze m-2 w-min-75" onclick="Btn_Select(this, 'AreaBtn_I'); FastReportAjax('1M', 'CountReportBtn', '_I', 'LimitDate_I');">یک ماه</button>
+                        <button type="button" class="BTN btn_Pill btn_Firuze m-2 w-min-75" onclick="Btn_Select(this, 'AreaBtn_I'); FastReportAjax('3M', 'CountReportBtn', '_I', 'LimitDate_I');">سه ماه</button>
+                        <button type="button" class="BTN btn_Pill btn_Firuze m-2 w-min-75" onclick="Btn_Select(this, 'AreaBtn_I'); FastReportAjax('TM', 'CountReportBtn', '_I', 'LimitDate_I');">ماه جاری</button>
+                        <button type="button" class="BTN btn_Top btn_Light m-2 w-min-75" onclick="Btn_Select(this, 'AreaBtn_I'); AreaToggel('ReportSaz_I');">گزارش ساز <span class="text-primary icofont-00x icofont-cubes"></span></button>
+                    </div>
+                    <div id="ReportSaz_I" class="ReportSaz">
+                        <form method="get">
+                            <div class="row">
+                                <div class="col-12 col-sm-3">
+                                     <div class="w-max-180">
+                                         <div class="mb-3">
+                                             <span class="control-label">محدوده تاریخ</span>
+                                            <select class="control-input" id="LimitDate_I" onchange="LimitDateAjax(this,'_I');">
+                                                <option value="0" selected>انتخاب شود</option>
+                                                <option value="TD">امروز</option>
+                                                <option value="1W">یک هفته</option>
+                                                <option value="2W">دو هفته</option>
+                                                <option value="1M">یک ماه</option>
+                                                <option value="TM">ماه جاری</option>
+                                                <option value="LM">ماه قبل</option>
+                                                <option value="3M">سه ماه</option>
+                                                <option value="6M">شش ماه</option>
+                                                <option value="1Y">یکسال</option>
+                                                <option value="TY">امسال</option>
+                                                <option value="LY">پارسال</option>
+                                            </select>
+                                        </div>
+                                         <div id="waitLimitDate_I"></div>
+                                         <div class="mb-3"><span class="control-label">از تاریخ</span>
+                                         <div class="control-Date"><input id="FromDate_I" maxlength="10" class="usage control-input-plaintext" value="@Model.formData.Today" /></div></div>
+                                         <div class="mb-3"><span class="control-label">تا تاریخ</span>
+                                         <div class="control-Date"><input id="ToDate_I" maxlength="10" class="usage control-input-plaintext" value="@Model.formData.Today" /></div></div>
+                                    </div>
+                                </div>
+                                <div class="col-6 col-sm-3">
+                                     <div class="mb-3"><span class="control-label">شماره انبارگردانی</span>
+                                     <input class="control-input" /></div>
+                                     <div class="mb-3"><span class="control-label">انبار</span>
+                                        <select class="control-input">
+                                           <option>همه</option>
+                                         </select>
+                                     </div>
+                                </div>
+                                <div class="col-6 col-sm-3">
+                                     <div class="mb-3">
+                                         <span class="control-label">وضعیت انبارگردانی</span>
+                                         <select class="control-input">
+                                            <option>همه</option>
+                                         </select>
+                                     </div>
+                                     <div class="mb-3">
+                                         <span class="control-label">وضعیت مغایرت</span>
+                                         <select class="control-input">
+                                            <option>همه</option>
+                                         </select>
+                                     </div>
+                                </div>
+                                <div class="col-sm-3 d-flex justify-content-end align-items-end">
+                                    <button type="submit" id="CountReportBtn" onclick="AreaUp('ReportSaz_I');" class="BTN btn_Pill btn_Blue2 w-min-200">نمایش گزارش <i class="icofont-2x icofont-search-2"></i></button>
+                                </div>
+                             </div>
+                         </form>
+                     </div>
+                 </div>
+                 <div class="mt-3" id="CountReport">
+                    <div class="alert alert-primary w-max-1000 mx-auto">
+                        <h5 class="pb-2">راهنمای سریع انبارگردانی</h5>
+                        <ul class="mb-0">
+                            <li>برای شروع انبارگردانی، دکمه «افزودن انبارگردانی جدید» را انتخاب کنید.</li>
+                            <li>برای گزارش سریع، محدوده زمانی موردنظر را انتخاب کنید.</li>
+                            <li>در «گزارش ساز» می‌توانید شماره انبارگردانی، انبار و وضعیت مغایرت را مشخص کنید.</li>
+                            <li>وضعیت مغایرت برای پیگیری اقلام شمارش‌شده و اختلاف آن‌ها استفاده می‌شود.</li>
+                        </ul>
+                    </div>
+                </div>
+             </div>
+        </div>
+
+        <div class="tab-pane fade" id="tab_J">
+            @{
+                pagesitem = Model.formData.Pages.Select("RJ = 7").First();
+            }
+            <div class="OnvanSafhe">
+                <h6 class="shadow">@pagesitem["OnvanPage"]</h6>
+            </div>
+
+            @if (!string.IsNullOrEmpty(pagesitem["HeaderPage"].ToString()))
+            {
+                <div class="alert alert-secondary">
+                    @Html.Raw(HttpUtility.HtmlDecode(pagesitem["HeaderPage"].ToString()))
+                </div>
+            }
+
+            
+            <div class="w-max-1000 mx-auto">
+                <form hidden method="get" data-ajax="true" data-ajax-method="get"
+                      data-ajax-begin="MsgFormSpinner('A','انتخاب کالا','چند لحظه صبر کنید');"
+                      data-ajax-url="?handler=FormProductKardexSearch"
+                      data-ajax-update="#MsgForm_A_MATN">
+
+                    <input type="submit" hidden id="FormProductKardexSearchBtn" />
+                </form>
+
+                <div class="filterArea mt-3">
+                    <form method="get" data-ajax="true" data-ajax-method="get"
+                          data-ajax-begin="SpinnerShow('KardexReport', 'چند لحظه صبر کنید');"
+                          data-ajax-url="?handler=KardexReport"
+                          data-ajax-update="#KardexReport">
+                        <div class="row">
+                            <div class="col-12 col-sm-6">
+                                <div class="">
+                                     <div class="mb-3"><span class="control-label">محدوده تاریخ</span>
+                                        <select class="control-input" id="LimitDate_J" onchange="LimitDateAjax(this,'_J');">
+                                            <option value="0" selected>انتخاب شود</option><option value="TD">امروز</option>
+                                            <option value="1W">یک هفته</option>
+                                            <option value="2W">دو هفته</option>
+                                            <option value="1M">یک ماه</option>
+                                            <option value="TM">ماه جاری</option>
+                                            <option value="LM">ماه قبل</option>
+                                            <option value="3M">سه ماه</option>
+                                            <option value="6M">شش ماه</option>
+                                            <option value="1Y">یکسال</option>
+                                            <option value="TY">امسال</option>
+                                            <option value="LY">پارسال</option>
+                                         </select>
+                                     </div>
+                                    <div id="waitLimitDate_J"></div>
+                                    <div class="mb-3">
+                                        <span class="control-label">از تاریخ</span>
+                                        <div class="control-Date"><input id="FromDate_J" maxlength="10" name="FromDate" required class="usage control-input-plaintext" value="@Model.formData.Today" /></div>
+                                    </div>
+                                    <div class="mb-3">
+                                        <span class="control-label">تا تاریخ</span>
+                                        <div class="control-Date"><input id="ToDate_J" maxlength="10" name="ToDate" required class="usage control-input-plaintext" value="@Model.formData.Today" /></div>
+                                    </div>
+                                </div>
+                             </div>
+
+                            <div class="col-12 col-sm-6">
+                                <div class="mb-3">
+                                    <span class="control-label">انبار</span>
+                                    <select class="control-input" name="Id_Anbar">
+                                        <option value="0">همه</option>
+                                        @foreach (DataRow inv in Model.ListInv.Rows)
+                                        {
+                                            <option value="@inv["Si"]">@inv["Anbar"]</option>
+                                        }
+                                    </select>
+                                </div>
+
+                                <div class="mb-3">
+
+                                    <span class="control-label mb-2"> کالا </span>
+                                    <div class="d-flex align-items-stretch gap-2">
+
+                                        <div id="FindKalaKardex"
+                                             class="form-control text-center bg-light"
+                                             style="min-height:46px;">
+                                             کالا را انتخاب کنید
+                                        </div>
+
+                                        <button type="button"
+                                                class="BTN btn_Pill btn_Blue2 flex-shrink-0"
+                                                style="min-width:48px;"
+                                                title="جستجوی کالا"
+                                                onclick="ClickBtn('FormProductKardexSearchBtn');">
+
+                                            <i class="icofont-2x icofont-search"></i>
+
+                                        </button>
+
+                                    </div>
+
+                                    <input type="hidden"
+                                           id="FindKalaIdKardex"
+                                           name="Id_Kala"
+                                           value="0" />
+
+                                </div>
+
+                                <div class="text-end p-2">
+                                    <button type="submit" class="BTN btn_Pill btn_Blue2 w-min-200">نمایش گزارش <i class="icofont-2x icofont-search-2"></i></button>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+            <div class="mt-3" id="KardexReport">
+                <div class="alert alert-primary w-max-1000 mx-auto">
+                    <h5 class="pb-2">راهنمای سریع کاردکس کالا</h5>
+                    <ul class="mb-0">
+                        <li>کالا را انتخاب کنید.</li>
+                        <li>محدوده تاریخی گردش کالا را انتخاب کنید.</li>
+                        <li>و دکمه «نمایش گزارش» را کلیک کنید.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="tab-pane fade" id="tab_K">
+            @{
+                pagesitem = Model.formData.Pages.Select("RJ = 10").First();
+            }
+            <div class="OnvanSafhe">
+                <h6 class="shadow">@pagesitem["OnvanPage"]</h6>
+            </div>
+
+            @if (!string.IsNullOrEmpty(pagesitem["HeaderPage"].ToString()))
+            {
+                <div class="alert alert-secondary">
+                    @Html.Raw(HttpUtility.HtmlDecode(pagesitem["HeaderPage"].ToString()))
+                </div>
+            }
+
+            <div class="w-max-1000 mx-auto">
+                <div class="filterArea mt-3">
+                    <form method="get" data-ajax="true" data-ajax-method="get"
+                          data-ajax-begin="SpinnerShow('PeymankarReport', 'چند لحظه صبر کنید');"
+                          data-ajax-url="?handler=PeymankarReport"
+                          data-ajax-update="#PeymankarReport">
+                        <div class="row">
+                            <div class="col-6 col-sm-3">
+                                <div class="mb-3">
+                                    <span class="control-label">تعهدهای ایجادشده از این تاریخ به بعد</span>
+                                    <div class="control-Date"><input maxlength="10" name="FromDate" required class="usage control-input-plaintext" value="@Model.formData.Today" /></div>
+                                </div>
+                            </div>
+                            
+                            <div class="col-6 col-sm-3">
+                                <div class="mb-3">
+                                    <span class="control-label">نام پیمانکار</span>
+                                    <input class="control-input" name="NameTaraf" placeholder="بخشی از نام پیمانکار ..."/>
+                                </div>
+                                <div class="mb-3">
+                                    <span class="control-label">کد یا شرح کالا</span>
+                                    <input class="control-input" name="NameKala" placeholder="کد یا نام و یا بخشی از شرح محصول ..." />
+                                </div>
+                            </div>
+                            
+                            <div class="col-6 col-sm-3">
+                                <div class="mb-3">
+                                    <span class="control-label">وضعیت موجودی</span>
+                                    <select class="control-input" name="KndMande">
+                                        <option value="0">همه</option>
+                                        <option value="1">منفی</option>
+                                        <option value="2">صفر</option>
+                                        <option value="3">دارای موجودی</option>
+                                    </select>
+                                </div>
+                                <div class="mb-3">
+                                    <span class="control-label">ترتیب نمایش</span>
+                                    <select class="control-input" name="SortBy">
+                                        <option value="1">کد کالا</option>
+                                        <option value="2">شرح کالا</option>
+                                        <option value="3">مقدار موجودی</option>
+                                        <option value="4">نام پیمانکار</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="col-sm-3 d-flex justify-content-end align-items-end">
+                                <button type="submit" id="PeymankarReportBtn" class="BTN btn_Pill btn_Blue2 w-min-200">نمایش گزارش <i class="icofont-2x icofont-search-2"></i></button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+            <div class="mt-3" id="PeymankarReport">
+                <div class="alert alert-primary w-max-1000 mx-auto">
+                    <h5 class="pb-2">راهنمای سریع موجودی نزد پیمانکاران</h5>
+                    <ul class="mb-0">
+                        <li>برای مشاهده موجودی، قسمتی از نام پیمانکار و قسمتی از مشخصات کالا را بنویسید.</li>
+                        <li>وضعیت موجودی شامل دارای موجودی، بدون موجودی و موجودی منفی را انتخاب کنید.</li>
+                        <li>ترتیب نمایش گزارش را انتخاب کنید.</li>
+                        <li>محدود زمانی گزارش گیری را انتخاب کنید.</li>
+                        <li>پس از تکمیل فیلترها، دکمه «نمایش گزارش» را انتخاب کنید.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
